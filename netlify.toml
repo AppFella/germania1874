@@ -1,0 +1,72 @@
+[build]
+  command = "python3 build.py"
+  publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.12"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Alte Wix-Adressen auf die neuen Seiten umleiten
+[[redirects]]
+  from = "/aktuelles-1"
+  to = "/aktuelles/besinnungstour-2025/"
+  status = 301
+[[redirects]]
+  from = "/aktuelles-1-1"
+  to = "/aktuelles/wir-sind-online/"
+  status = 301
+[[redirects]]
+  from = "/aktuelles-1-2"
+  to = "/historie/wie-alles-begann/"
+  status = 301
+[[redirects]]
+  from = "/post/germanen-an-der-see"
+  to = "/aktuelles/germanen-an-der-see/"
+  status = 301
+[[redirects]]
+  from = "/k%C3%B6nige"
+  to = "/koenige/"
+  status = 301
+[[redirects]]
+  from = "/könige"
+  to = "/koenige/"
+  status = 301
+[[redirects]]
+  from = "/w%C3%B6rterbuch"
+  to = "/woerterbuch/"
+  status = 301
+[[redirects]]
+  from = "/wörterbuch"
+  to = "/woerterbuch/"
+  status = 301
+[[redirects]]
+  from = "/mitgliederbereich"
+  to = "/mitglieder/"
+  status = 301
+[[redirects]]
+  from = "/shop"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/category/*"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/product-page/*"
+  to = "/"
+  status = 301
