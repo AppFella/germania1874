@@ -1,5 +1,4 @@
 [build]
-  command = "echo \"dist ist vorgebaut (python3 build.py)\""
   publish = "dist"
 
 
