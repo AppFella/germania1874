@@ -1,5 +1,5 @@
 import type { Config, Context } from "@netlify/edge-functions";
-import { COOKIE, validToken } from "./_session.ts";
+import { COOKIE, validToken } from "../shared/session.ts";
 
 // Schützt alles unter /intern/ (Seite, Inhalte, Dokumente, Videos).
 export default async (req: Request, context: Context) => {

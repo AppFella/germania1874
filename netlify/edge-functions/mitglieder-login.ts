@@ -1,5 +1,5 @@
 import type { Config, Context } from "@netlify/edge-functions";
-import { COOKIE, createToken, maxAge, safeEqual } from "./_session.ts";
+import { COOKIE, createToken, maxAge, safeEqual } from "../shared/session.ts";
 
 export default async (req: Request, context: Context) => {
   const url = new URL(req.url);
