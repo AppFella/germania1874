@@ -450,3 +450,4 @@ p{margin:0 0 1.1em}
   .docs li .btn{grid-column:1/-1;justify-self:start}
 }
 @media (max-width:560px){.pill [data-theme-btn] span{display:none}.pill [data-theme-btn]{padding:.7em .8em}.hero-dots{display:none}}
+[data-theme="nacht"] .pin:not(.home) .flag path{fill:#d4a535}
