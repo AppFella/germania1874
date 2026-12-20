@@ -143,8 +143,8 @@ def blocks_html(blocks):
 
 def page_hero(eyebrow, title, lead="", extra=""):
     return f"""<section class="page-hero"><div class="wrap grid">
-  <div><p class="eyebrow rv">{e(eyebrow)}</p><h1 class="d1 rv d1">{title}</h1></div>
-  <div class="rv d2">{f'<p class="lead">{e(lead)}</p>' if lead else ''}{extra}</div>
+  <div><p class="eyebrow rv">{e(eyebrow)}</p><h1 class="d1 rv dl1">{title}</h1></div>
+  <div class="rv dl2">{f'<p class="lead">{e(lead)}</p>' if lead else ''}{extra}</div>
 </div></section>"""
 
 
@@ -181,8 +181,8 @@ def build_home():
     store_ico = f'<div class="ico"><img src="{store_ill}" alt="" loading="lazy"></div>' if store_ill else f'<div class="ico fallback">{ICONS["store"]}</div>'
     # Store war auf der alten Seite als „geschlossen“ markiert.
 
-    irr = "".join(f'<figure class="irr rv d{i%3}"><div class="ph">{foto(img, t)}</div><figcaption>{e(t)}</figcaption></figure>' for i, (t, img) in enumerate(C.IRRITIERT))
-    quotes = "".join(f'<figure class="quote rv d{i}"><blockquote>{e(q)}</blockquote><figcaption>{e(n)}, {e(g)}</figcaption></figure>' for i, (q, n, g) in enumerate(C.ZITATE))
+    irr = "".join(f'<figure class="irr rv dl{i%3}"><div class="ph">{foto(img, t)}</div><figcaption>{e(t)}</figcaption></figure>' for i, (t, img) in enumerate(C.IRRITIERT))
+    quotes = "".join(f'<figure class="quote rv dl{i}"><blockquote>{e(q)}</blockquote><figcaption>{e(n)}, {e(g)}</figcaption></figure>' for i, (q, n, g) in enumerate(C.ZITATE))
     fahne = ill("fahne")
     komm_img = f'<img src="{fahne}" alt="" loading="lazy">' if fahne else foto("germania-1890", "Germania ca. 1890")
 
@@ -190,7 +190,7 @@ def build_home():
     for a, img in ((a_see, "see-wanderung"), (a_bes, "besinnung-1692")):
         stories += f'''<article class="story">
   <a class="story-img photo tape rv" href="/aktuelles/{a['slug']}/">{foto(img, a['titel'])}</a>
-  <div class="rv d1"><p class="eyebrow">{e(a['eyebrow'])}</p><h3 class="d2">{e(a.get('kurztitel', a['titel']))}</h3><p>{e(a['teaser'])}</p><a class="link" href="/aktuelles/{a['slug']}/">Weiterlesen {ARR}</a></div>
+  <div class="rv dl1"><p class="eyebrow">{e(a['eyebrow'])}</p><h3 class="d2">{e(a.get('kurztitel', a['titel']))}</h3><p>{e(a['teaser'])}</p><a class="link" href="/aktuelles/{a['slug']}/">Weiterlesen {ARR}</a></div>
 </article>'''
 
     body = f"""
@@ -205,7 +205,7 @@ def build_home():
     <div>
       <p class="eyebrow rv">Jägerzug Germania · seit 1874</p>
       <h2 class="d1 rv">Komm<br>rein<span class="dot">.</span></h2>
-      <div class="glance rv d1">
+      <div class="glance rv dl1">
         <p class="eyebrow">Auf einen Blick</p>
         <dl>
           <dt>Zuhause</dt><dd>Hemmerden, Stadt Grevenbroich</dd>
@@ -219,14 +219,14 @@ def build_home():
     <div>
       <p class="lead rv">In Bruderschafts-Protokollbüchern wird die Germania bereits 1849 erwähnt. Der einheimische Reiner Welter beschriftete 1874 die Fahne mit der Inschrift „Schützengesellschaft Germania“. Auf diesen historischen Tag beruft sich der Jägerzug Germania bei seinem heutigen Fest.</p>
       <a class="link rv" href="/historie/wie-alles-begann/">Wie alles begann {ARR}</a>
-      <div class="photo tilt-r rv d2" style="margin-top:3rem">{komm_img}<p class="cap">Germania um 1890 · Photographische Anstalt M. Gladbach</p></div>
+      <div class="photo tilt-r rv dl2" style="margin-top:3rem">{komm_img}<p class="cap">Germania um 1890 · Photographische Anstalt M. Gladbach</p></div>
     </div>
   </div>
 </section>
 
 <section class="sec tight">
   <div class="wrap">
-    <div class="split"><div><p class="eyebrow rv">Aktuelles</p><h2 class="d2 rv">Unterwegs mit<br>der Germania</h2></div><p class="rv d1" style="align-self:end">Zugausflug, Besinnungstour, Ankerfest – was die Germania zuletzt erlebt hat.</p></div>
+    <div class="split"><div><p class="eyebrow rv">Aktuelles</p><h2 class="d2 rv">Unterwegs mit<br>der Germania</h2></div><p class="rv dl1" style="align-self:end">Zugausflug, Besinnungstour, Ankerfest – was die Germania zuletzt erlebt hat.</p></div>
     <div class="stories" style="margin-top:clamp(40px,6vw,80px)">{stories}</div>
     <p style="margin-top:3rem" class="rv"><a class="btn ghost" href="/aktuelles/">Alle Beiträge {ARR}</a></p>
   </div>
@@ -234,7 +234,7 @@ def build_home():
 
 <section class="sec">
   <div class="wrap">
-    <div class="split"><div><p class="eyebrow rv">Ressorts</p><h2 class="d2 rv">Wähl deinen<br>eigenen Weg</h2></div><p class="rv d1" style="align-self:end">Reisen, Könige, Lieder und Leberkäse. Dazu ein Wörterbuch für alles, was man in Hemmerden so sagt – und ein Wordle für die Wartezeit am Wachlokal.</p></div>
+    <div class="split"><div><p class="eyebrow rv">Ressorts</p><h2 class="d2 rv">Wähl deinen<br>eigenen Weg</h2></div><p class="rv dl1" style="align-self:end">Reisen, Könige, Lieder und Leberkäse. Dazu ein Wörterbuch für alles, was man in Hemmerden so sagt – und ein Wordle für die Wartezeit am Wachlokal.</p></div>
     <div class="ressorts">{ressorts}</div>
   </div>
 </section>
@@ -242,8 +242,8 @@ def build_home():
 <section class="sec tight">
   <div class="wrap tiles">
     <a class="tile rv" href="/woerterbuch/">{foto('ortsschild-hemmerden', 'Ortsschild Hemmerden')}<div class="in"><p class="eyebrow">Das Wörterbuch</p><h3>So kallt Hemmerden</h3></div></a>
-    <a class="tile tall rv d1" href="/kontakt/#formular">{foto('werde-germane-uwe', '')}<div class="in"><p class="eyebrow">Jetzt bewerben</p><h3>Werde Germane</h3></div></a>
-    <a class="tile rv d2" href="/historie/wie-alles-begann/">{foto('germania-1910-1912', 'Germania im Jahr 1910–1912')}<div class="in"><p class="eyebrow">Wie alles begann</p><h3>Die Germania vor dem zweiten Weltkrieg</h3></div></a>
+    <a class="tile tall rv dl1" href="/kontakt/#formular">{foto('werde-germane-uwe', '')}<div class="in"><p class="eyebrow">Jetzt bewerben</p><h3>Werde Germane</h3></div></a>
+    <a class="tile rv dl2" href="/historie/wie-alles-begann/">{foto('germania-1910-1912', 'Germania im Jahr 1910–1912')}<div class="in"><p class="eyebrow">Wie alles begann</p><h3>Die Germania vor dem zweiten Weltkrieg</h3></div></a>
   </div>
 </section>
 
@@ -271,7 +271,7 @@ def build_aktuelles():
         img = a.get("kartenbild", a["bild"])
         items += f'''<article class="story">
   <a class="story-img photo {'tilt-l' if i % 2 else 'tilt-r'} rv" href="/aktuelles/{a['slug']}/">{foto(img, a['titel'])}</a>
-  <div class="rv d1"><p class="eyebrow">{e(a['eyebrow'])}{(' · ' + e(a['datum'])) if a.get('datum') else ''}</p><h2 class="d2">{e(a.get('listentitel', a['titel']))}</h2><p>{e(a['teaser'])}</p><a class="link" href="/aktuelles/{a['slug']}/">Mehr lesen {ARR}</a></div>
+  <div class="rv dl1"><p class="eyebrow">{e(a['eyebrow'])}{(' · ' + e(a['datum'])) if a.get('datum') else ''}</p><h2 class="d2">{e(a.get('listentitel', a['titel']))}</h2><p>{e(a['teaser'])}</p><a class="link" href="/aktuelles/{a['slug']}/">Mehr lesen {ARR}</a></div>
 </article>'''
     body = page_hero("Aktuelles", "Neues vom<br>Zug<span class=dot>.</span>", "Rückblicke, Ausflüge und Neuigkeiten aus dem letzten Jägerzug des Regiments.") + \
         f'<div class="wrap banner rv">{foto("stock-zeitung", "Mann liest Zeitung")}</div><section class="sec"><div class="wrap newslist stories">{items}</div></section>'
@@ -302,8 +302,8 @@ def build_historie():
         if anchor: years.append(y)
         items += f'''<article class="zeit-item"{f' id="{anchor}"' if anchor else ''}>
   <div class="zeit-year rv"><span>{y}</span></div>
-  <div class="zeit-text rv d1"><h3>{e(t)}</h3>{''.join(f'<p>{e(p)}</p>' for p in ps)}</div>
-  <div class="zeit-img rv d2">{foto(img, t)}</div>
+  <div class="zeit-text rv dl1"><h3>{e(t)}</h3>{''.join(f'<p>{e(p)}</p>' for p in ps)}</div>
+  <div class="zeit-img rv dl2">{foto(img, t)}</div>
 </article>'''
     nav = "".join(f'<a href="#j{y}">{y}</a>' for y in years)
     wab = C.WIE_ALLES_BEGANN
@@ -326,7 +326,7 @@ def build_historie():
 def build_koenige():
     out = ""
     for era, ks in C.KOENIGE:
-        cards = "".join(f'<figure class="koenig rv d{i%4}"><div class="bogen">{foto(img, name)}</div><figcaption><b>{e(name)}</b><span>{y}</span></figcaption></figure>' for i, (name, y, img) in enumerate(ks))
+        cards = "".join(f'<figure class="koenig rv dl{i%4}"><div class="bogen">{foto(img, name)}</div><figcaption><b>{e(name)}</b><span>{y}</span></figcaption></figure>' for i, (name, y, img) in enumerate(ks))
         out += f'<section class="aera"><div class="aera-head rv"><h2 class="d3">{e(era)}</h2><span class="small">{len(ks)} Regimentskönige</span></div><div class="koenige">{cards}</div></section>'
     body = page_hero("Unsere Könige", "Königs-<br>silber<span class=dot>.</span>", "Wer den Vogel von der Stange holt, macht die Germania zum Königszug. Diese Germanen haben es geschafft.") + \
         f'<div class="wrap banner rv">{foto("stock-tradition", "Traditionelle Mode", loading="eager")}</div><section class="sec tight"><div class="wrap">{out}</div></section>'
@@ -346,7 +346,7 @@ def build_reisen():
     body = page_hero("On Tour", "Germania<br>auf Reisen<span class=dot>.</span>", C.REISEN_INTRO) + f"""
 <section class="sec tight" style="padding-top:0"><div class="wrap split r">
   <div><h2 class="d2 rv">Über 20 Ziele<br>in 150 Jahren</h2><hr class="rule rv"><p class="rv">{e(C.REISEN_TEXT)}</p></div>
-  <div class="photo tilt-r tape rv d1" style="margin-top:1rem">{foto('reisen-fahrrad', 'Germania auf dem Fahrrad')}</div>
+  <div class="photo tilt-r tape rv dl1" style="margin-top:1rem">{foto('reisen-fahrrad', 'Germania auf dem Fahrrad')}</div>
 </div></section>
 <section aria-label="Karte der Reiseziele">
   <div class="karte">
@@ -372,12 +372,12 @@ def build_essen():
     for i, (t, key, txt) in enumerate(C.ESSEN):
         p = ill("essen-" + key)
         il = f'<div class="ill"><img src="{p}" alt="" loading="lazy"></div>' if p else f'<div class="ill fallback"><span>{i+1}</span></div>'
-        gaenge += f'<article class="gang rv d{i}">{il}<p class="nr">Achse {i+1} von 3</p><h3>{e(t)}</h3><p>{e(txt)}</p></article>'
+        gaenge += f'<article class="gang rv dl{i}">{il}<p class="nr">Achse {i+1} von 3</p><h3>{e(t)}</h3><p>{e(txt)}</p></article>'
     body = page_hero("Unser Essen", "Germanen gehen<br>gut gestärkt<span class=dot>!</span>", "", ) + f"""
 <div class="wrap banner rv">{foto('essen-stock', '', loading='eager')}</div>
 <section class="sec tight"><div class="wrap split r">
   <div><p class="lead rv">{e(C.ESSEN_INTRO)}</p></div>
-  <div class="photo tilt-r rv d1">{foto('essen-6300', 'Lieblingsspeisen der Germania')}<p class="cap">Lieblingsspeisen der Germania</p></div>
+  <div class="photo tilt-r rv dl1">{foto('essen-6300', 'Lieblingsspeisen der Germania')}<p class="cap">Lieblingsspeisen der Germania</p></div>
 </div></section>
 <section class="sec tight"><div class="wrap">
   <p class="eyebrow rv">Das kulinarische Dreigestirn</p><h2 class="d2 rv">Nach aufsteigender<br>Festigkeit sortiert</h2>
@@ -391,7 +391,7 @@ def build_lieder():
     for l in C.LIEDER:
         out += f'''<article class="lied">
   <div class="lied-img photo {'tilt-l'} rv">{foto(l['bild'], l['titel'])}</div>
-  <div class="rv d1"><p class="eyebrow">{e(l['dauer'])} Min.</p><h2 class="d2">{e(l['titel'])}</h2>{''.join(f'<p>{e(p)}</p>' for p in l['text'])}
+  <div class="rv dl1"><p class="eyebrow">{e(l['dauer'])} Min.</p><h2 class="d2">{e(l['titel'])}</h2>{''.join(f'<p>{e(p)}</p>' for p in l['text'])}
     <div class="player" data-dauer="{l['dauer']}"><audio preload="none" src="/audio/{l['datei']}"></audio><button type="button" aria-label="Abspielen"></button><div class="track" aria-hidden="true"><i></i></div><time>0:00 / {l['dauer']}</time><a class="dl" href="/audio/{l['datei']}" download aria-label="Herunterladen">{ICONS['download']}</a></div>
   </div>
 </article>'''
@@ -401,7 +401,7 @@ def build_lieder():
 
 
 def build_wordle():
-    ws = "".join(f'''<div class="wordle rv d{i}" data-w="{base64.b64encode(w['loesung'].encode()).decode()}">
+    ws = "".join(f'''<div class="wordle rv dl{i}" data-w="{base64.b64encode(w['loesung'].encode()).decode()}">
   <p class="kat">Rätsel {i+1} · Kategorie: <b>{e(w['kategorie'])}</b></p>
   <div class="wgrid" aria-live="polite"></div>
   <div class="winput"><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Dein Tipp ({len(w['loesung'])} Buchstaben)" placeholder="{'·'*len(w['loesung'])}"><button class="btn" type="button">Raten</button></div>
@@ -439,7 +439,7 @@ def build_kontakt():
     <label class="full">Nachricht *<textarea name="nachricht" required></textarea></label>
     <div class="full"><button class="btn" type="submit">Abschicken {ARR}</button></div>
   </form>
-  <div class="photo tilt-r tape rv d1">{foto('werde-germane-uwe', '')}<p class="cap">Werde Germane</p></div>
+  <div class="photo tilt-r tape rv dl1">{foto('werde-germane-uwe', '')}<p class="cap">Werde Germane</p></div>
 </div></section>"""
     page("/kontakt/", "Kontakt · Germania 1874", body)
     body = page_hero("Danke", "Nachricht<br>ist raus<span class=dot>.</span>", "Wir melden uns bei dir zurück. Bis dahin: Prost!", f'<p style="margin-top:1.6rem"><a class="btn" href="/">Zur Startseite {ARR}</a></p>')

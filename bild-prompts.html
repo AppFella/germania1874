@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Germania 1874 – Bild-Prompts</title>
+<style>
+  :root{--paper:#f2e6c9;--card:#f8f0dc;--ink:#16301f;--green:#1f5a3a;--accent:#c8452b;--brown:#6b4f36;--line:rgba(22,48,31,.18)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,serif}
+  .wrap{max-width:980px;margin:0 auto;padding:56px 24px 100px}
+  h1{font:400 clamp(2.6rem,7vw,4.6rem)/.95 Impact,"Arial Narrow Bold",sans-serif;text-transform:uppercase;color:var(--green);margin:0 0 1rem}
+  h2{font:400 1.7rem/1 Impact,"Arial Narrow Bold",sans-serif;text-transform:uppercase;color:var(--green);margin:0}
+  .eyebrow{font:600 .72rem/1.3 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--brown)}
+  .box{background:var(--card);border-radius:10px;padding:22px 24px;box-shadow:0 14px 30px -20px rgba(0,0,0,.4);margin:0 0 22px}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+  code.file{font:600 .9rem ui-monospace,Menlo,monospace;background:var(--green);color:var(--paper);padding:.3em .6em;border-radius:6px}
+  .meta{font:500 .82rem system-ui,sans-serif;color:var(--brown);margin:.4rem 0 .9rem}
+  .meta b{color:var(--ink)}
+  pre{white-space:pre-wrap;font:14px/1.55 ui-monospace,Menlo,monospace;background:#fffaf0;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0}
+  button{all:unset;cursor:pointer;font:600 .78rem system-ui,sans-serif;background:var(--accent);color:#fff;padding:.6em 1em;border-radius:999px}
+  button.done{background:var(--green)}
+  .note{font:500 .9rem/1.5 system-ui,sans-serif;color:#3b4a3c}
+  ol{padding-left:1.2rem}
+  li{margin:.3rem 0}
+  .tag{display:inline-block;font:600 .68rem system-ui;letter-spacing:.08em;text-transform:uppercase;padding:.25em .6em;border-radius:999px;background:#e2d0a6;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Germania 1874 · Website</p>
+  <h1>Bild-Prompts</h1>
+  <div class="box note">
+    <b>So geht’s</b>
+    <ol>
+      <li>Bild mit dem Prompt erzeugen (Midjourney, Nano Banana, GPT Image, Higgsfield …).</li>
+      <li>Datei genau mit dem angegebenen Namen speichern – Endung egal (.png, .jpg, .webp).</li>
+      <li>In den Ordner <code>Germania/illustrationen/</code> legen und Bescheid sagen. Ich zuschneide, keye die Freisteller und baue sie ein.</li>
+    </ol>
+    Solange ein Bild fehlt, zeigt die Seite automatisch ein Foto oder ein Icon. Nichts ist kaputt, wenn etwas fehlt.<br><br>
+    <b>Freisteller:</b> Bei den mit <span class="tag">freigestellt</span> markierten Bildern bitte transparenten Hintergrund wählen. Kann dein Tool das nicht, nimm eine flache Magenta-Fläche (#FF00FF) – die entferne ich.<br>
+    <b>Reihenfolge:</b> Zuerst <code>hero</code> erzeugen, dann alle anderen mit diesem Bild als Stil-Referenz, damit alles wie aus einer Hand aussieht.
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+const STYLE = "Hand-painted gouache storybook illustration, visible brush strokes and dry-brush texture on warm cream paper, mid-century European travel poster palette: deep hunter green, moss, ochre, warm cream, touches of rust red and brass gold, soft natural light, gentle depth, rich but calm detail. No text, no letters, no logos, no signatures, no watermarks.";
+const ITEMS = [
+ {file:"hero", use:"Startseite, großes Titelbild (Tag-Version)", fmt:"16:9 · mind. 2400 × 1350 px", prompt:
+ `A summer morning in a small Lower Rhine village: a narrow street of red-brown brick houses with white window frames, a slender church tower in the distance, linden and oak trees, colorful bunting strung across the street. A small column of eight marksmen of a traditional German hunters' company ("Jägerzug") marches away from the viewer down the street, seen from behind and in three-quarter back view: dark hunter-green uniform coats, white trousers, black boots, green felt hats with small feather tufts, one man carries a large old embroidered banner on a wooden pole (banner shows only an abstract green and cream pattern), others carry wooden rifles on their shoulders. Cobblestones, geraniums in window boxes, a wooden beer bench with steins in the foreground right. The left third of the image is calmer (sky, tree shade, house wall) to leave room for a text card. Faces are not visible or only tiny. ${STYLE}`},
+ {file:"hero-nacht", use:"Startseite, Titelbild wenn „Nacht“ gewählt ist", fmt:"16:9 · gleiche Größe wie hero", prompt:
+ `Use the "hero" image as reference and keep the exact same composition, street, houses, trees and marching column. Change the time to a warm summer night: deep blue-green night sky with stars, the marchers now carry burning torches and pull a large illuminated torch-float (a glowing paper lantern sculpture shaped like an oak tree) on a hand cart, warm orange light spilling over the cobblestones and house fronts, lit windows, string lights in the bunting. Same painting style and palette, shifted to night blues with warm firelight. ${STYLE}`},
+ {file:"footer", use:"Fußzeile – Pflanzen und Hirsch vor dem großen GERMANIA-Schriftzug", fmt:"ca. 24:7 · mind. 2400 × 700 px", free:true, prompt:
+ `A wide horizontal foreground strip of German forest floor, seen at ground level: lush ferns, heather in bloom (pink-purple), foxglove, moss-covered rocks, a few birch saplings and grasses, a small stream on the right with smooth stones. In the center-left a red deer stag walks calmly from right to left in side view, antlers raised. The plants rise along the bottom edge and are tallest at the left and right, lower in the middle; the top 45 % of the image is completely empty. Isolated on a transparent background (or flat pure magenta #FF00FF), nothing in the empty area. ${STYLE}`},
+ {file:"fahne", use:"Startseite, Abschnitt „Komm rein“", fmt:"4:5 · mind. 1400 × 1750 px", prompt:
+ `Still life inside an old village guard room ("Wachlokal"): a historic 1870s marksmen's banner of dark green silk with cream and gold embroidered oak leaves and an abstract crest (no lettering) hangs from a carved wooden pole leaning against a whitewashed wall; below it a wooden table with a green felt hunter's hat with feather, a silver king's chain of plates (Schützensilber), two beer steins and a brass bugle. Warm afternoon light through a small window. ${STYLE}`},
+ {file:"mitglieder", use:"Login-Seite Mitgliederbereich", fmt:"3:4 · mind. 1400 × 1870 px", prompt:
+ `The heavy green-painted wooden door of a small brick village pub at dusk, slightly ajar with warm light and the silhouettes of a few raised beer glasses inside; an iron lantern glows above the door, a hunter's hat with a feather hangs on a hook beside it, an old wooden bench and a crate of empty beer bottles next to the step. Quiet, inviting, a bit secretive. ${STYLE}`},
+ {file:"ressort-tour", use:"Icon „On Tour“ (Reisen)", fmt:"1:1 · 1024 × 1024 px", free:true, prompt:
+ `Spot illustration, single object centered with generous margin: a vintage cream-and-green coach bus from the 1960s with a roof rack carrying a small green banner and a barrel, a folded paper map leaning against its front wheel. Isolated on a transparent background (or flat pure magenta #FF00FF), soft contact shadow only. ${STYLE}`},
+ {file:"ressort-koenige", use:"Icon „Könige“", fmt:"1:1 · 1024 × 1024 px", free:true, prompt:
+ `Spot illustration, single object centered with generous margin: a traditional German marksmen's king's chain (Königssilber) made of many engraved silver plates and small medals, laid out in a circle, with a carved painted wooden bird (Schützenvogel) sitting on top. Isolated on a transparent background (or flat pure magenta #FF00FF), soft contact shadow only. ${STYLE}`},
+ {file:"ressort-lieder", use:"Icon „Lieder“", fmt:"1:1 · 1024 × 1024 px", free:true, prompt:
+ `Spot illustration, single object group centered with generous margin: a small marching snare drum with green and white rope tension, two crossed drumsticks and a brass bugle with a green tassel, a sheet of music paper curling beside them (notes only, no words). Isolated on a transparent background (or flat pure magenta #FF00FF), soft contact shadow only. ${STYLE}`},
+ {file:"ressort-essen", use:"Icon „Essen“", fmt:"1:1 · 1024 × 1024 px", free:true, prompt:
+ `Spot illustration, centered with generous margin: a tall glass of golden pilsner with a thick foam crown next to a smaller glass of dark Altbier, on a round cardboard beer coaster, a pretzel leaning against them. Isolated on a transparent background (or flat pure magenta #FF00FF), soft contact shadow only. ${STYLE}`},
+ {file:"ressort-wordle", use:"Icon „Wordle“", fmt:"1:1 · 1024 × 1024 px", free:true, prompt:
+ `Spot illustration, centered with generous margin: seven small square wooden letter tiles in a slightly curved row, some painted hunter green, some ochre gold, some plain cream, the tile faces are blank (no letters), a pencil and a beer coaster next to them. Isolated on a transparent background (or flat pure magenta #FF00FF), soft contact shadow only. ${STYLE}`},
+ {file:"ressort-woerterbuch", use:"Icon „Wörterbuch“", fmt:"1:1 · 1024 × 1024 px", free:true, prompt:
+ `Spot illustration, centered with generous margin: an old open leather-bound dictionary with a green ribbon bookmark, pages show only illegible wavy lines (no real letters), a small yellow town sign leaning against the book, a pair of round reading glasses on top. Isolated on a transparent background (or flat pure magenta #FF00FF), soft contact shadow only. ${STYLE}`},
+ {file:"ressort-store", use:"Icon „Store“ (geschlossen) – optional", fmt:"1:1 · 1024 × 1024 px", free:true, prompt:
+ `Spot illustration, centered with generous margin: a small wooden market stall with a green-and-cream striped awning, the shutters closed, a little hanging wooden sign that is blank, a folded pair of beige trousers on the counter. Isolated on a transparent background (or flat pure magenta #FF00FF), soft contact shadow only. ${STYLE}`},
+ {file:"essen-ei", use:"Seite Essen – Achse 1: Das Ei", fmt:"1:1 · 1024 × 1024 px", free:true, prompt:
+ `Spot illustration, centered with generous margin: four eggs – two fried sunny-side-up eggs in a small black cast-iron pan and two peeled hard-boiled eggs on a tin plate with a pinch of salt. Isolated on a transparent background (or flat pure magenta #FF00FF), soft contact shadow only. ${STYLE}`},
+ {file:"essen-leberkaese", use:"Seite Essen – Achse 2: Der Leberkäse", fmt:"1:1 · 1024 × 1024 px", free:true, prompt:
+ `Spot illustration, centered with generous margin: a whole loaf of Bavarian Leberkäse with a dark brown crust on a wooden cutting board, two thick slices cut off, a jar of sweet mustard and a bread roll beside it. Isolated on a transparent background (or flat pure magenta #FF00FF), soft contact shadow only. ${STYLE}`},
+ {file:"essen-schweinshaxe", use:"Seite Essen – Achse 3: Die Schweinshaxe", fmt:"1:1 · 1024 × 1024 px", free:true, prompt:
+ `Spot illustration, centered with generous margin: a roasted German pork knuckle (Schweinshaxe) with glossy crackling crust and a carving knife stuck upright in it, on a white oval plate with sauerkraut and a potato dumpling. Isolated on a transparent background (or flat pure magenta #FF00FF), soft contact shadow only. ${STYLE}`},
+];
+const list = document.getElementById('list');
+ITEMS.forEach((it, i) => {
+  const el = document.createElement('section');
+  el.className = 'box';
+  el.innerHTML = `<div class="head"><div><p class="eyebrow">${String(i+1).padStart(2,'0')} · ${it.use}</p><h2><code class="file">${it.file}</code>${it.free ? '<span class="tag">freigestellt</span>' : ''}</h2></div><button type="button">Prompt kopieren</button></div><p class="meta">Format: <b>${it.fmt}</b></p><pre></pre>`;
+  el.querySelector('pre').textContent = it.prompt;
+  const b = el.querySelector('button');
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(it.prompt); } catch (e) {
+      const r = document.createRange(); r.selectNodeContents(el.querySelector('pre')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy');
+    }
+    b.textContent = 'Kopiert ✓'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Prompt kopieren'; b.classList.remove('done'); }, 1800);
+  });
+  list.appendChild(el);
+});
+</script>
+</body>
+</html>
