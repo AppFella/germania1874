@@ -42,9 +42,24 @@ ICONS = {
     "schloss": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
     "sonne": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="15" height="15"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     "mond": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" width="15" height="15"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+    "regler": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
     "download": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
 }
 KRONE_SVG = '<svg class="krone" viewBox="0 0 48 30" aria-hidden="true"><path fill="currentColor" d="M2 8l10 9 12-15 12 15 10-9-4 20H6z"/><circle cx="24" cy="3" r="3" fill="currentColor"/></svg>'
+
+VOGEL_SVG = """<svg class="vogel-svg" viewBox="0 0 400 600" role="img" aria-label="Holzvogel auf der Vogelstange">
+<defs>
+ <linearGradient id="vholz" x1="0" x2="1"><stop offset="0" stop-color="#9c6a3c"/><stop offset=".5" stop-color="#c99560"/><stop offset="1" stop-color="#8d5e34"/></linearGradient>
+ <linearGradient id="vstange" x1="0" x2="1"><stop offset="0" stop-color="#5b3d24"/><stop offset=".5" stop-color="#8a5e38"/><stop offset="1" stop-color="#4a311c"/></linearGradient>
+</defs>
+<rect x="191" y="330" width="18" height="300" rx="4" fill="url(#vstange)"/>
+<g class="teil" data-teil="schwanz"><path d="M200 330 L150 455 Q175 470 188 452 L200 470 L212 452 Q225 470 250 455Z" fill="url(#vholz)" stroke="#5b3d24" stroke-width="3" stroke-linejoin="round"/><path d="M160 448 Q175 460 186 445 M214 445 Q225 460 240 448" stroke="#1f5a3a" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+<g class="teil" data-teil="fluegel-l"><path d="M160 230 C 110 210 60 170 22 90 C 52 112 70 112 84 104 C 80 132 96 146 112 146 C 104 168 122 184 142 186 C 136 202 148 214 162 214Z" fill="url(#vholz)" stroke="#5b3d24" stroke-width="3" stroke-linejoin="round"/><path d="M30 100 C 60 120 80 118 86 110 M88 140 C 100 152 112 152 116 148 M122 180 C 132 190 140 190 146 188" stroke="#c8452b" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+<g class="teil" data-teil="fluegel-r"><path d="M240 230 C 290 210 340 170 378 90 C 348 112 330 112 316 104 C 320 132 304 146 288 146 C 296 168 278 184 258 186 C 264 202 252 214 238 214Z" fill="url(#vholz)" stroke="#5b3d24" stroke-width="3" stroke-linejoin="round"/><path d="M370 100 C 340 120 320 118 314 110 M312 140 C 300 152 288 152 284 148 M278 180 C 268 190 260 190 254 188" stroke="#c8452b" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+<g class="teil" data-teil="rumpf"><ellipse cx="200" cy="262" rx="52" ry="86" fill="url(#vholz)" stroke="#5b3d24" stroke-width="3"/><path d="M176 232 h48 v38 q0 30 -24 40 q-24 -10 -24 -40z" fill="#f2e6c9" stroke="#5b3d24" stroke-width="2.5"/><path d="M200 236 v68 M180 262 h40" stroke="#1f5a3a" stroke-width="7"/></g>
+<g class="teil" data-teil="kopf"><circle cx="200" cy="168" r="30" fill="url(#vholz)" stroke="#5b3d24" stroke-width="3"/><path d="M226 166 L252 176 L226 184Z" fill="#d4a535" stroke="#5b3d24" stroke-width="2.5" stroke-linejoin="round"/><circle cx="212" cy="160" r="4.5" fill="#13291d"/></g>
+<g class="teil" data-teil="krone"><path d="M176 140 L180 112 L190 126 L200 104 L210 126 L220 112 L224 140Z" fill="#d4a535" stroke="#7a5a12" stroke-width="2.5" stroke-linejoin="round"/><circle cx="200" cy="104" r="4" fill="#c8452b"/></g>
+</svg>"""
 
 RESSORTS = [
     ("On Tour", "/reisen/", "tour", "ressort-tour"),
@@ -55,6 +70,8 @@ RESSORTS = [
     ("Wörterbuch", "/woerterbuch/", "buch", "ressort-woerterbuch"),
 ]
 
+MENU_POST1 = [("Start", "/"), ("Aktuelles", "/aktuelles/"), ("Historie", "/historie/"), ("Wie alles begann", "/historie/wie-alles-begann/"), ("Könige", "/koenige/"), ("On Tour", "/reisen/")]
+MENU_POST2 = [("Lieder", "/lieder/"), ("Essen", "/essen/"), ("Wordle", "/wordle/"), ("Wörterbuch", "/woerterbuch/"), ("Kontakt", "/kontakt/"), ("Mitglieder", "/mitglieder/")]
 MENU = [
     ("Der Zug", [("Start", "/"), ("Aktuelles", "/aktuelles/"), ("Historie", "/historie/"), ("Wie alles begann", "/historie/wie-alles-begann/"), ("Könige", "/koenige/")]),
     ("Ressorts", [("On Tour", "/reisen/"), ("Lieder", "/lieder/"), ("Essen", "/essen/"), ("Wordle", "/wordle/"), ("Wörterbuch", "/woerterbuch/")]),
@@ -64,12 +81,20 @@ MENU = [
 
 def page(path, title, body, desc="Jägerzug Germania 1874 – der letzte Jägerzug des Regiments der St. Sebastianus Schützenbruderschaft Hemmerden.", extra_js="", noindex=False):
     cur = path
-    menu_html = "".join(
-        f'<div><h3 class="stagger">{e(h)}</h3><ul>' + "".join(
-            f'<li class="stagger"><a href="{u}"{" aria-current=page" if u == cur else ""}>{e(t)}</a></li>' for t, u in links) + "</ul></div>"
-        for h, links in MENU)
-    foot_art = ill("footer")
-    foot_art_html = f'<div class="foot-art"><img src="{foot_art}" alt="" loading="lazy"></div>' if foot_art else ""
+    def plank(t, u, i, side, cls=""):
+        r = [-2.2, 1.6, -1.2, 2.0, -1.8, 1.2][i % 6]
+        return f'<a class="menu-plank {side} {cls}" style="--r:{r}deg;animation-delay:{.15 + i*.07:.2f}s" href="{u}"{" aria-current=page" if u == cur else ""}><span>{e(t)}</span></a>'
+    post1 = "".join(plank(t, u, i, "links" if i % 2 else "", ) for i, (t, u) in enumerate(MENU_POST1))
+    post2 = "".join(plank(t, u, i, "links" if i % 2 == 0 else "", "mitglieder" if u == "/mitglieder/" else "") for i, (t, u) in enumerate(MENU_POST2))
+    scene = ill("menu-szene")
+    scene_html = f'<img src="{scene}" alt="">' if scene else '<div class="lay l1"></div><div class="lay l2"></div><div class="lay l3"></div>'
+    tier = ill("menu-fuchs")
+    tier_html = f'<img class="menu-tier" src="{tier}" alt="">' if tier else ""
+    foot_art = ill("footer-vordergrund")
+    foot_art_html = f'<div class="foot-art"><img src="{foot_art}" alt="" loading="lazy"></div>' if foot_art else '<div class="lay l3" data-parallax="-0.06"></div><div class="lay l4"></div>'
+    foot_tier = ill("footer-hirsch")
+    foot_tier_html = f'<img class="foot-tier" src="{foot_tier}" alt="" loading="lazy">' if foot_tier else ""
+    ambient = "/audio/ambiente.mp3" if (PUB / "audio" / "ambiente.mp3").exists() else ("/audio/die-alten-germanen-chor.mp3" if (PUB / "audio" / "die-alten-germanen-chor.mp3").exists() else "/audio/die-alten-germanen.mp3")
     doc = f"""<!DOCTYPE html>
 <html lang="de" data-theme="tag">
 <head>
@@ -85,7 +110,7 @@ def page(path, title, body, desc="Jägerzug Germania 1874 – der letzte Jägerz
 <link rel="icon" href="/favicon.png">
 <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/germania.css?v={VERSION}">
-<script>try{{document.documentElement.dataset.theme=localStorage.getItem('germania-theme')||'tag'}}catch(e){{}}</script>
+<script>try{{document.documentElement.dataset.theme=localStorage.getItem('germania-theme')||'tag';if(localStorage.getItem('germania-motion')==='aus'||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-motion')}}catch(e){{}}</script>
 </head>
 <body>
 <a class="sr" href="#inhalt">Zum Inhalt springen</a>
@@ -99,13 +124,28 @@ def page(path, title, body, desc="Jägerzug Germania 1874 – der letzte Jägerz
       </div>
       <div class="pill"><button type="button" class="menu-btn" data-menu-open aria-expanded="false" aria-controls="menu"><i></i>Menü</button></div>
     </div>
-    <a class="round" href="/mitglieder/" aria-label="Mitgliederbereich" title="Mitgliederbereich">{ICONS['schloss']}</a>
+    <div class="ctrl-row small">
+      <a class="round" href="/mitglieder/" aria-label="Mitgliederbereich" title="Mitgliederbereich">{ICONS['schloss']}</a>
+      <div class="round" title="Ton"><button type="button" data-ton aria-pressed="false" aria-label="Ton an oder aus"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button></div>
+      <div class="round" title="Einstellungen"><button type="button" data-set-open aria-expanded="false" aria-controls="set-panel" aria-label="Einstellungen">{ICONS['regler']}</button></div>
+    </div>
+    <div class="set-panel" id="set-panel">
+      <h4>Einstellungen</h4>
+      <label class="sw">Ton &amp; Musik <input type="checkbox" data-set="ton"></label>
+      <label class="sw">Bewegung &amp; Parallax <input type="checkbox" data-set="motion" checked></label>
+      <label class="sw">Nachtmodus <input type="checkbox" data-set="nacht"></label>
+    </div>
   </div>
+  <audio id="ambiente" src="{ambient}" preload="none" loop></audio>
 </header>
 <nav class="menu" id="menu" aria-label="Hauptmenü" inert>
-  <div class="menu-head"><a class="crest" href="/"><img src="/img/logo.png" alt="" width="40" height="40"><span>Germania 1874</span></a><button class="menu-close" type="button" data-menu-close>Schließen ✕</button></div>
-  <div class="menu-grid">{menu_html}</div>
-  <div class="menu-foot"><span>Jägerzug Germania · Hemmerden</span><span>Für Schützenfest bist du nie zu alt!</span></div>
+  <div class="menu-scene" aria-hidden="true">{scene_html}</div>
+  <div class="menu-head"><span></span><button class="menu-close" type="button" data-menu-close>Schließen ✕</button></div>
+  <div class="posts">
+    <div class="post"><span class="post-title">Der Zug</span>{post1}</div>
+    <div class="post"><span class="post-title">Ressorts &amp; Mitmachen</span>{post2}</div>
+  </div>
+  {tier_html}
 </nav>
 <main id="inhalt">
 {body}
@@ -116,8 +156,8 @@ def page(path, title, body, desc="Jägerzug Germania 1874 – der letzte Jägerz
     <div><h4>Ressorts</h4><ul><li><a href="/reisen/">Reisen</a></li><li><a href="/essen/">Essen</a></li><li><a href="/lieder/">Lieder</a></li><li><a href="/wordle/">Wordle</a></li><li><a href="/woerterbuch/">Wörterbuch</a></li></ul></div>
     <div><h4>Navigation</h4><ul><li><a href="/">Home</a></li><li><a href="/kontakt/">Kontakt</a></li><li><a href="/mitglieder/">Mitgliederbereich</a></li></ul></div>
   </div>
-  <div class="foot-mark">{foot_art_html}<div class="foot-word" aria-hidden="true">Germania</div></div>
-  <div class="wrap foot-base"><span>© {YEAR} by Germania 1874. All rights reserved.</span><span>Jägerzug Germania · St. Sebastianus Schützenbruderschaft Hemmerden</span></div>
+  <div class="foot-mark"><div class="lay l1" data-parallax="0.10"></div><div class="lay l2" data-parallax="0.05"></div><div class="foot-word" aria-hidden="true">Germania</div>{foot_tier_html}{foot_art_html}</div>
+  <div class="foot-base"><div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem"><span>© {YEAR} by Germania 1874. All rights reserved.</span><span>Jägerzug Germania · St. Sebastianus Schützenbruderschaft Hemmerden</span></div></div>
 </footer>
 <script src="/js/germania.js?v={VERSION}" defer></script>
 {extra_js}
@@ -193,9 +233,18 @@ def build_home():
   <div class="rv dl1"><p class="eyebrow">{e(a['eyebrow'])}</p><h3 class="d2">{e(a.get('kurztitel', a['titel']))}</h3><p>{e(a['teaser'])}</p><a class="link" href="/aktuelles/{a['slug']}/">Weiterlesen {ARR}</a></div>
 </article>'''
 
+    swallow = '<span class="schwalbe"><svg viewBox="0 0 34 20"><path d="M17 12 C 12 4, 5 2, 0 4 C 6 5, 11 8, 14 13 L 17 20 L 20 13 C 23 8, 28 5, 34 4 C 29 2, 22 4, 17 12Z" fill="currentColor"/></svg></span>'
+    import random as _r
+    rr = _r.Random(3)
+    gluehen = "".join(f'<i style="left:{rr.uniform(5,95):.0f}%;top:{rr.uniform(30,85):.0f}%;animation-delay:-{rr.uniform(0,6):.1f}s;animation-duration:{rr.uniform(4,8):.1f}s"></i>' for _ in range(16))
+    vs = ill("vogelstange")
+    STANGE_BG = f'<img src="{vs}" alt="" style="width:100%;height:100%;object-fit:cover">' if vs else '<div class="lay l1"></div><div class="lay l2"></div><div class="lay l3"></div>'
+    front = ill("hero-vordergrund")
+    front_html = f'<div class="hero-front ill" data-parallax="-0.06"><img src="{front}" alt=""></div>' if front else '<div class="hero-front" data-parallax="-0.06"></div>'
     body = f"""
 <section class="hero">
-  {''.join(arts)}
+  <div class="hero-layers"><div class="hero-par" data-parallax="0.22" style="position:absolute;inset:0">{''.join(arts)}</div><div class="schwalben" aria-hidden="true">{swallow*3}</div><div class="gluehwuermchen" aria-hidden="true">{gluehen}</div></div>
+  {front_html}
   <div class="hero-card">{''.join(cards)}</div>
   <div class="hero-dots">{dots}</div>
 </section>
@@ -220,6 +269,33 @@ def build_home():
       <p class="lead rv">In Bruderschafts-Protokollbüchern wird die Germania bereits 1849 erwähnt. Der einheimische Reiner Welter beschriftete 1874 die Fahne mit der Inschrift „Schützengesellschaft Germania“. Auf diesen historischen Tag beruft sich der Jägerzug Germania bei seinem heutigen Fest.</p>
       <a class="link rv" href="/historie/wie-alles-begann/">Wie alles begann {ARR}</a>
       <div class="photo tilt-r rv dl2" style="margin-top:3rem">{komm_img}<p class="cap">Germania um 1890 · Photographische Anstalt M. Gladbach</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec tight" style="padding-top:0">
+  <div class="wrap folge">
+    <figure class="f1 rv" data-parallax="0.04">{foto('hist-1952', 'Germania 1952 am Schnitzlerplatz')}<figcaption class="cap">1952 · Schnitzlerplatz bei Preckels</figcaption></figure>
+    <figure class="f2 rv dl1" data-parallax="-0.08">{foto('hist-1968', 'Königinnensingen')}<figcaption class="cap">1968 · Das erste Königinnensingen</figcaption></figure>
+    <figure class="f3 rv dl2" data-parallax="0.1">{foto('hist-1997', 'Wachlokal')}<figcaption class="cap">1997 · Wachablösung</figcaption></figure>
+    <figure class="f4 rv" data-parallax="-0.05">{foto('see-abendessen', 'Abendessen in Werdum')}<figcaption class="cap">2025 · Fischfetischisten und Fleischfanatiker</figcaption></figure>
+    <p class="folge-text lead rv">Marschieren, Fackelbau, Ankerfest, Königinnensingen – und dazwischen immer ein Kaltgetränk im Wachlokal.</p>
+  </div>
+</section>
+
+<section class="sec" id="vogelschuss">
+  <div class="wrap vogelschuss">
+    <div>
+      <p class="eyebrow rv">Mitmachen</p>
+      <h2 class="d2 rv">Hol den<br>Vogel runter<span class="dot">!</span></h2>
+      <p class="rv">Wer den Vogel von der Stange holt, macht die Germania zum Königszug. Zuletzt geschafft hat das Rolf Peters – 2013, mit einem gezielten Schuss. Jetzt bist du dran: Tippe auf den Vogel. Erst die Krone, dann Kopf, Flügel und Schwanz – wer den Rumpf holt, ist König.</p>
+      <div class="zaehler rv"><div><b data-schuesse>0</b><span>Schuss</span></div><div><b data-teile>6</b><span>Teile übrig</span></div><div><b data-rekord>–</b><span>Dein Rekord</span></div></div>
+      <div class="schuss-ui rv"><button class="btn" type="button" data-schuss>Schießen {ARR}</button><button class="btn ghost" type="button" data-neu>Neuer Vogel</button></div>
+    </div>
+    <div class="stange rv dl1" data-stange>
+      <div class="stange-bg" aria-hidden="true">{STANGE_BG}</div>
+      {VOGEL_SVG}
+      <div class="koenig-meldung" role="status"><svg viewBox="0 0 48 30" aria-hidden="true"><path fill="currentColor" d="M2 8l10 9 12-15 12 15 10-9-4 20H6z"/></svg><p class="eyebrow" style="margin:0 0 .4rem">Neuer Regimentskönig</p><h3 class="d3" style="margin-bottom:.6rem">Du bist König<span class="dot">!</span></h3><p class="small" data-meldung></p><button class="btn" type="button" data-neu style="margin-top:.6rem">Nochmal</button></div>
     </div>
   </div>
 </section>
@@ -474,13 +550,17 @@ def build_mitglieder():
   <h1 class="d1">Im Wachlokal<span class="dot">.</span></h1>
   <div class="byline"><span>Nur für Mitglieder</span><span><a href="/api/logout">Abmelden</a></span></div>
   <div class="dash-tabs" role="tablist">
-    <button role="tab" aria-selected="true" aria-controls="p-infos" id="t-infos">Infos</button>
+    <button role="tab" aria-selected="true" aria-controls="p-termine" id="t-termine">Termine</button>
     <button role="tab" aria-selected="false" aria-controls="p-videos" id="t-videos">Videos</button>
+    <button role="tab" aria-selected="false" aria-controls="p-beitraege" id="t-beitraege">Beiträge</button>
     <button role="tab" aria-selected="false" aria-controls="p-dokumente" id="t-dokumente">Dokumente</button>
+    <button role="tab" aria-selected="false" aria-controls="p-infos" id="t-infos">Infos</button>
   </div>
-  <div class="dash-panel" id="p-infos" role="tabpanel" aria-labelledby="t-infos"><div class="infos" id="infos"></div></div>
-  <div class="dash-panel" id="p-videos" role="tabpanel" aria-labelledby="t-videos" hidden><div class="vids" id="videos"></div></div>
-  <div class="dash-panel" id="p-dokumente" role="tabpanel" aria-labelledby="t-dokumente" hidden><div class="filter" id="doc-filter"></div><ul class="docs" id="dokumente"></ul></div>
+  <div class="dash-panel" id="p-termine" role="tabpanel" aria-labelledby="t-termine"><p class="lead" style="max-width:640px">Hier gibt es alle Termine der Germania in einer übersichtlichen Form.</p><div class="termine" id="termine"></div></div>
+  <div class="dash-panel" id="p-videos" role="tabpanel" aria-labelledby="t-videos" hidden><p class="lead" style="max-width:640px">Das große Germania Video-Archiv. Schwelgt in Erinnerungen an vergangene Feste, Reisen und Unternehmungen.</p><div class="vids" id="videos"></div></div>
+  <div class="dash-panel" id="p-beitraege" role="tabpanel" aria-labelledby="t-beitraege" hidden><div class="spiess" id="beitraege"><p class="lead" data-btext></p><h2 class="d2" style="margin:2rem 0 1.4rem">Du schuldest<br>dem Spieß …</h2><button class="btn" type="button" data-rechnen>Jetzt berechnen →</button><div class="ladebalken" hidden><i></i></div><p class="small" data-lauf hidden>Berechnung läuft …</p><p class="spiess-ergebnis" data-ergebnis hidden></p></div></div>
+  <div class="dash-panel" id="p-dokumente" role="tabpanel" aria-labelledby="t-dokumente" hidden><p class="lead" style="max-width:640px">Ob Dienstpläne, Protokolle, Flyer oder Festschriften – hier bekommt der Germane alles, was er braucht.</p><div class="filter" id="doc-filter"></div><ul class="docs" id="dokumente"></ul></div>
+  <div class="dash-panel" id="p-infos" role="tabpanel" aria-labelledby="t-infos" hidden><div class="infos" id="infos"></div></div>
 </div></section>"""
     page("/intern/", "Intern · Germania 1874", body, extra_js=f'<script src="/intern/intern.js?v={VERSION}" defer></script>', noindex=True)
 

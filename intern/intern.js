@@ -11,6 +11,8 @@
 
   const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
   const vimeoId = u => (u.match(/vimeo\.com\/(?:video\/)?(\d+)/) || [])[1];
+  const fmtDat = d => new Date(d).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' });
+  const fmtZeit = d => new Date(d).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
   fetch('/intern/inhalte.json', { credentials: 'same-origin', cache: 'no-store' })
     .then(r => { if (r.redirected || !r.ok) throw new Error('login'); return r.json(); })
@@ -22,17 +24,41 @@
       const vids = d.videos || [];
       $('#videos').innerHTML = vids.map((v, k) => {
         const yt = v.url && ytId(v.url), vm = v.url && vimeoId(v.url);
-        const poster = v.vorschau || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
+        const poster = v.vorschau || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '/intern/bilder/videos-front.webp');
         let frame;
         if (yt || vm) frame = `<button class="poster" data-k="${k}" style="${poster ? `background-image:url('${esc(poster)}')` : ''}" aria-label="${esc(v.titel)} abspielen"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>`;
         else frame = `<video controls preload="metadata" ${v.vorschau ? `poster="${esc(v.vorschau)}"` : ''} src="${esc(v.datei)}"></video>`;
         return `<article class="vid"><div class="frame">${frame}</div><div class="meta"><p class="eyebrow">${esc(v.datum || '')}</p><h3>${esc(v.titel)}</h3>${v.beschreibung ? `<p class="small">${esc(v.beschreibung)}</p>` : ''}</div></article>`;
       }).join('') || '<p class="empty">Hier erscheinen bald die ersten Videos – vom Schützenfest, Ankerfest und den Touren.</p>';
+      document.querySelectorAll('.poster').forEach(b => {
+        const v = vids[b.dataset.k], vm = v.url && vimeoId(v.url);
+        if (vm && !v.vorschau) fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent('https://vimeo.com/' + vm + (v.h ? '/' + v.h : ''))}&width=640`).then(r => r.ok ? r.json() : null).then(j => { if (j && j.thumbnail_url) b.style.backgroundImage = `url('${j.thumbnail_url}')`; }).catch(() => {});
+      });
       document.querySelectorAll('.poster').forEach(b => b.addEventListener('click', () => {
         const v = vids[b.dataset.k], yt = ytId(v.url), vm = vimeoId(v.url);
-        const src = yt ? `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0` : `https://player.vimeo.com/video/${vm}?autoplay=1`;
+        const src = yt ? `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0` : `https://player.vimeo.com/video/${vm}?${v.h ? 'h=' + v.h + '&' : ''}autoplay=1&dnt=1`;
         b.outerHTML = `<iframe src="${src}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(v.titel)}"></iframe>`;
       }));
+
+      // Termine
+      const jetzt = Date.now();
+      const ts = (d.termine || []).slice().sort((a, b) => new Date(a.start) - new Date(b.start));
+      const kommend = ts.filter(t => new Date(t.ende || t.start) >= jetzt), vorbei = ts.filter(t => new Date(t.ende || t.start) < jetzt).reverse();
+      const tHtml = t => {
+        const s = new Date(t.start), e = t.ende ? new Date(t.ende) : null;
+        const zeitraum = fmtDat(t.start) + ', ' + fmtZeit(t.start) + (e ? ' – ' + (e.toDateString() === s.toDateString() ? fmtZeit(t.ende) : fmtDat(t.ende) + ', ' + fmtZeit(t.ende)) : '');
+        return `<article class="termin${e && e < jetzt || (!e && s < jetzt) ? ' vorbei' : ''}">${t.bild ? `<img src="${esc(t.bild)}" alt="" loading="lazy">` : '<span></span>'}<div class="in"><div class="datum"><b>${s.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })}</b><span>${esc(zeitraum)}</span></div><h3>${esc(t.titel)}</h3><p class="small">${esc(t.ort || '')}</p><p>${esc(t.text || '')}</p><div class="links">${t.dokument ? `<a class="link" href="${esc(t.dokument)}" download>Ablauf herunterladen →</a>` : ''}${t.link ? `<a class="link" href="${esc(t.link)}">Bericht lesen →</a>` : ''}</div></div></article>`;
+      };
+      $('#termine').innerHTML = (kommend.length ? '<p class="termin-kopf">Bevorstehend</p>' + kommend.map(tHtml).join('') : '<p class="empty">Gerade stehen keine neuen Termine an. Der nächste kommt bestimmt.</p>') + (vorbei.length ? '<p class="termin-kopf">Vergangen</p>' + vorbei.map(tHtml).join('') : '');
+
+      // Beiträge
+      const bt = d.beitraege || {};
+      $('[data-btext]').textContent = bt.text || '';
+      const rb = $('[data-rechnen]'), lb = $('.ladebalken'), lt = $('[data-lauf]'), er = $('[data-ergebnis]');
+      rb.addEventListener('click', () => {
+        er.hidden = true; lb.hidden = false; lt.hidden = false; const i = lb.querySelector('i'); i.style.transition = 'none'; i.style.width = '0'; void i.offsetWidth; i.style.transition = ''; i.style.width = '100%';
+        setTimeout(() => { lb.hidden = true; lt.hidden = true; er.hidden = false; er.textContent = bt.ergebnis || 'So einiges!'; }, 5050);
+      });
 
       // Dokumente
       const docs = d.dokumente || [];

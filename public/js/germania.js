@@ -164,3 +164,126 @@
     $$('.zeit-item[id]').forEach(el => obs.observe(el));
   }
 })();
+
+/* v2: Parallax, Ton, Einstellungen, Vogelschuss */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement;
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+  /* Parallax */
+  const els = $$('[data-parallax]');
+  let ticking = false;
+  const run = () => {
+    ticking = false;
+    if (root.classList.contains('no-motion')) return;
+    const vh = innerHeight;
+    els.forEach(el => {
+      const r = el.parentElement.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      const f = parseFloat(el.dataset.parallax);
+      const c = r.top + r.height / 2 - vh / 2;
+      el.style.transform = `translate3d(0,${(-c * f).toFixed(1)}px,0)`;
+    });
+  };
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } };
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); run();
+
+  /* Ton */
+  const audio = $('#ambiente');
+  const tonBtn = $('[data-ton]');
+  const setTon = (on, user) => {
+    if (!audio) return;
+    tonBtn && tonBtn.setAttribute('aria-pressed', String(on));
+    const cb = $('[data-set="ton"]'); if (cb) cb.checked = on;
+    if (on) { audio.volume = 0; audio.play().then(() => { let v = 0; const t = setInterval(() => { v = Math.min(.35, v + .03); audio.volume = v; if (v >= .35) clearInterval(t); }, 80); }).catch(() => {}); }
+    else audio.pause();
+    if (user) store.set('germania-ton', on ? 'an' : 'aus');
+    window.__germaniaTon = on;
+  };
+  tonBtn && tonBtn.addEventListener('click', () => setTon(tonBtn.getAttribute('aria-pressed') !== 'true', true));
+  // Ton startet nie von selbst – nur nach Klick.
+  $$('.player audio').forEach(a => a.addEventListener('play', () => { if (audio && !audio.paused) setTon(false); }));
+
+  /* Einstellungen */
+  const sb = $('[data-set-open]'), sp = $('#set-panel');
+  if (sb && sp) {
+    sb.addEventListener('click', e => { e.stopPropagation(); const o = sp.classList.toggle('open'); sb.setAttribute('aria-expanded', String(o)); });
+    document.addEventListener('click', e => { if (!sp.contains(e.target) && e.target !== sb) { sp.classList.remove('open'); sb.setAttribute('aria-expanded', 'false'); } });
+    const m = $('[data-set="motion"]'); m.checked = !root.classList.contains('no-motion');
+    m.addEventListener('change', () => { root.classList.toggle('no-motion', !m.checked); store.set('germania-motion', m.checked ? 'an' : 'aus'); if (!m.checked) els.forEach(el => el.style.transform = ''); else run(); });
+    const n = $('[data-set="nacht"]'); n.checked = root.dataset.theme === 'nacht';
+    n.addEventListener('change', () => { const b = $(`[data-theme-btn="${n.checked ? 'nacht' : 'tag'}"]`); b && b.click(); });
+    $$('[data-theme-btn]').forEach(b => b.addEventListener('click', () => { n.checked = b.dataset.themeBtn === 'nacht'; }));
+    $('[data-set="ton"]').addEventListener('change', e => setTon(e.target.checked, true));
+  }
+
+  /* Kleiner Klang per WebAudio */
+  let ctx;
+  const plopp = (freq = 180, dur = .12, noise = true) => {
+    if (!window.__germaniaTon) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const g = ctx.createGain(); g.connect(ctx.destination);
+      g.gain.setValueAtTime(.35, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + dur);
+      if (noise) {
+        const b = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate), d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+        const s = ctx.createBufferSource(); s.buffer = b; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq * 8; s.connect(f); f.connect(g); s.start();
+      } else { const o = ctx.createOscillator(); o.frequency.value = freq; o.type = 'triangle'; o.connect(g); o.start(); o.stop(ctx.currentTime + dur); }
+    } catch (e) {}
+  };
+
+  /* Vogelschuss */
+  const stange = $('[data-stange]');
+  if (stange) {
+    const svg = $('.vogel-svg', stange);
+    const sec = stange.closest('section');
+    const outS = $('[data-schuesse]', sec), outT = $('[data-teile]', sec), outR = $('[data-rekord]', sec);
+    const meldung = $('.koenig-meldung', stange), mtext = $('[data-meldung]', stange);
+    let schuesse = 0, fertig = false;
+    let rekord = parseInt(store.get('germania-vogel-rekord') || '0', 10) || 0;
+    if (rekord) outR.textContent = rekord;
+    const teile = () => $$('.teil:not(.fallen)', svg);
+    const reihenfolge = ['krone', 'kopf', 'fluegel-l', 'fluegel-r', 'schwanz', 'rumpf'];
+    const update = () => { outS.textContent = schuesse; outT.textContent = teile().length; };
+    const spaene = (x, y, n = 8) => { for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.className = 'span'; s.style.left = x + 'px'; s.style.top = y + 'px'; s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); s.style.setProperty('--dy', (Math.random() * 180 + 60) + 'px'); s.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg'); stange.appendChild(s); setTimeout(() => s.remove(), 1100); } };
+    const konfetti = () => { const cols = ['#1f5a3a', '#c8452b', '#d4a535', '#f2e6c9']; for (let i = 0; i < 70; i++) { const k = document.createElement('i'); k.className = 'konfetti'; k.style.left = (40 + Math.random() * 20) + '%'; k.style.top = '30%'; k.style.background = cols[i % 4]; k.style.setProperty('--dx', (Math.random() * 600 - 300) + 'px'); k.style.setProperty('--dy', (Math.random() * 500 + 100) + 'px'); k.style.setProperty('--rot', (Math.random() * 1080) + 'deg'); k.style.animationDelay = (Math.random() * .3) + 's'; stange.appendChild(k); setTimeout(() => k.remove(), 2800); } };
+    const schuss = (x, y) => {
+      if (fertig) return;
+      schuesse++;
+      const r = stange.getBoundingClientRect();
+      const px = x ?? r.width / 2 + (Math.random() * 120 - 60), py = y ?? r.height * .35 + (Math.random() * 80 - 40);
+      const ring = document.createElement('i'); ring.className = 'treffer'; ring.style.left = px + 'px'; ring.style.top = py + 'px'; stange.appendChild(ring); setTimeout(() => ring.remove(), 600);
+      plopp(140, .14);
+      const rest = teile();
+      const naechstes = reihenfolge.find(n => rest.some(t => t.dataset.teil === n));
+      const ziel = rest.find(t => t.dataset.teil === naechstes);
+      const chance = naechstes === 'rumpf' ? .22 : .42;
+      if (ziel && Math.random() < chance) {
+        spaene(px, py, naechstes === 'rumpf' ? 18 : 9);
+        const dir = Math.random() < .5 ? -1 : 1;
+        ziel.style.transform = `translate(${dir * (60 + Math.random() * 90)}px, ${420 + Math.random() * 120}px) rotate(${dir * (120 + Math.random() * 200)}deg)`;
+        ziel.classList.add('fallen');
+        setTimeout(() => plopp(70, .2, false), 900);
+        if (naechstes === 'rumpf') {
+          fertig = true;
+          if (!rekord || schuesse < rekord) { rekord = schuesse; store.set('germania-vogel-rekord', String(rekord)); outR.textContent = rekord; }
+          mtext.textContent = `Nach ${schuesse} Schuss fällt der Rumpf. Die Germania ist wieder Königszug.`;
+          setTimeout(() => { meldung.classList.add('zeigen'); konfetti(); [523, 659, 784].forEach((f, i) => setTimeout(() => plopp(f, .25, false), i * 140)); }, 700);
+        }
+      } else if (ziel) { ziel.classList.remove('wackel'); void ziel.getBBox(); ziel.classList.add('wackel'); spaene(px, py, 3); }
+      update();
+    };
+    const neu = () => {
+      fertig = false; schuesse = 0; meldung.classList.remove('zeigen');
+      $$('.teil', svg).forEach(t => { t.style.transition = 'none'; t.style.transform = ''; t.classList.remove('fallen', 'wackel'); void t.getBBox(); t.style.transition = ''; });
+      update();
+    };
+    stange.addEventListener('click', e => { if (e.target.closest('.koenig-meldung')) return; const r = stange.getBoundingClientRect(); schuss(e.clientX - r.left, e.clientY - r.top); });
+    $('[data-schuss]', sec).addEventListener('click', () => schuss());
+    $$('[data-neu]', sec).forEach(b => b.addEventListener('click', e => { e.stopPropagation(); neu(); }));
+    update();
+  }
+})();

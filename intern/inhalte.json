@@ -1,34 +1,64 @@
 {
-  "_anleitung": "Diese Datei steuert den Mitgliederbereich. Neue Einträge einfach oben in die jeweilige Liste schreiben. Dokumente in den Ordner intern/dokumente legen, Videos entweder als YouTube-/Vimeo-Link (am besten 'nicht gelistet') oder als MP4 in intern/videos (max. ca. 90 MB pro Datei).",
+  "_anleitung": "Diese Datei steuert den Mitgliederbereich. Neue Einträge einfach oben in die jeweilige Liste schreiben. Videos: Vimeo- oder YouTube-Link (bei nicht gelisteten Vimeo-Videos den Hash als 'h' angeben). Dokumente in intern/dokumente ablegen. Termine mit Datum im Format JJJJ-MM-TT.",
   "infos": [
     {
       "datum": "Dezember 2026",
-      "titel": "Willkommen im Mitgliederbereich",
+      "titel": "Willkommen im neuen Mitgliederbereich",
       "text": [
-        "Hier findet ihr ab sofort alles, was nur für Germanen gedacht ist: Videos von Ausflügen und Festen, interne Infos und Dokumente zum Herunterladen.",
+        "Termine, das Video-Archiv, Beiträge und Dokumente sind von der alten Seite umgezogen.",
         "Wer etwas beisteuern möchte – Fotos, Videos, Protokolle – schickt es einfach an Dominik. Das Passwort bitte nicht weitergeben."
       ]
     }
   ],
-  "videos": [],
-  "dokumente": [
+  "termine": [
     {
-      "titel": "So kallt Hemmerden – Das Wörterbuch",
-      "beschreibung": "Alle 317 Begriffe zum Ausdrucken",
-      "kategorie": "Wörterbuch",
-      "datei": "/intern/dokumente/woerterbuch-so-kallt-hemmerden.pdf"
+      "titel": "Schützenfest 2025",
+      "start": "2025-07-03T19:00",
+      "ende": "2025-07-08T23:00",
+      "ort": "41516 Grevenbroich-Hemmerden",
+      "text": "Es wird wieder marschiert, pariert und philosophiert. Kommet reichlich und traget grün.",
+      "bild": "/intern/bilder/termin-schuetzenfest-2025.webp",
+      "dokument": "/intern/dokumente/programmablauf-schuetzenfest-2025.pdf"
     },
     {
-      "titel": "Der Tag des Herrn",
-      "beschreibung": "Aufnahme, 4:00 Min.",
-      "kategorie": "Lieder",
-      "datei": "/audio/der-tag-des-herrn.mp3"
+      "titel": "Fackelbau 2025",
+      "start": "2025-06-09T19:00",
+      "ende": "2025-07-02T23:00",
+      "ort": "Schnitzlerpl., 41516 Grevenbroich-Hemmerden",
+      "text": "Micky Krause hat es erst kürzlich besungen, \"wenn ich groß bin möcht' ich Handwerker sein, denn so ein Handwerker der schraubt sich einen rein\". Frei nach diesem Motto findet auch in diesem Jahr wieder unser Fackelbau statt, bei dem wir schon seit einigen Jahren Hammer gegen Flaschen tauschen.",
+      "bild": "/intern/bilder/termin-fackelbau-2025.webp"
     },
     {
-      "titel": "Die alten Germanen",
-      "beschreibung": "Die offizielle Hymne, 2:12 Min.",
-      "kategorie": "Lieder",
-      "datei": "/audio/die-alten-germanen.mp3"
+      "titel": "Nordsee Trip",
+      "start": "2025-05-17T06:30",
+      "ende": "2025-05-18T19:30",
+      "ort": "26871 Papenburg",
+      "text": "Die Germania reist gen Norden, zur Besichtigung der historischen Meyer-Werft, einiger Spielunken und Zielsicherheitstraining mit Pfeil und Bogen.",
+      "bild": "/intern/bilder/termin-nordsee-trip.webp",
+      "dokument": "/intern/dokumente/programm-ausflug-2025.pdf",
+      "link": "/aktuelles/germanen-an-der-see/"
     }
+  ],
+  "videos": [
+    { "titel": "Germania 2024", "url": "https://vimeo.com/1083161318", "h": "245618c10b" },
+    { "titel": "Besinnungstour 2025", "url": "https://vimeo.com/1046353004", "h": "1781e01790" },
+    { "titel": "Besinnungstour 2024", "url": "https://vimeo.com/902673956", "h": "8bb0d0598f" },
+    { "titel": "Germania in Hösel", "url": "https://vimeo.com/952683305", "h": "c4dceb84a8" },
+    { "titel": "Schützenfest", "url": "https://vimeo.com/728266834", "h": "faaf5be9cf" },
+    { "titel": "Wandertag Germania 2023", "url": "https://vimeo.com/835114292", "h": "cd7c113cb1" },
+    { "titel": "Schützenfest 2023", "url": "https://vimeo.com/843698937", "h": "036e3f334d" },
+    { "titel": "Ausflug 2022 – Koblenz", "url": "https://vimeo.com/712527410", "h": "c22052cbae" }
+  ],
+  "beitraege": {
+    "text": "Wie viel schuldest du noch dem Hauptmann oder gar dem Spieß. Hier erhältst du alle Informationen die du für eine rechtzeitige Bezahlung benötigst.",
+    "ergebnis": "So einiges!"
+  },
+  "dokumente": [
+    { "titel": "Programm Ausflug 2025", "kategorie": "Ausflüge", "datei": "/intern/dokumente/programm-ausflug-2025.pdf" },
+    { "titel": "Protokoll Komiteesitzung 09.05.25", "kategorie": "Protokolle", "datei": "/intern/dokumente/protokoll-komiteesitzung-2025-05-09.pdf" },
+    { "titel": "Programmablauf SF 2025", "kategorie": "Schützenfest", "datei": "/intern/dokumente/programmablauf-schuetzenfest-2025.pdf" },
+    { "titel": "So kallt Hemmerden – Das Wörterbuch", "beschreibung": "Alle 317 Begriffe zum Ausdrucken", "kategorie": "Germania", "datei": "/intern/dokumente/woerterbuch-so-kallt-hemmerden.pdf" },
+    { "titel": "Der Tag des Herrn", "beschreibung": "Aufnahme, 4:00 Min.", "kategorie": "Lieder", "datei": "/audio/der-tag-des-herrn.mp3" },
+    { "titel": "Die alten Germanen", "beschreibung": "Die offizielle Hymne, 2:12 Min.", "kategorie": "Lieder", "datei": "/audio/die-alten-germanen.mp3" }
   ]
 }
