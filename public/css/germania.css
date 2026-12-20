@@ -257,10 +257,10 @@ p{margin:0 0 1.1em}
 .zeit-item:nth-child(even) .zeit-img{grid-column:3;padding:0 0 0 clamp(10px,2vw,30px)}
 .zeit-text h3{font:400 clamp(1.5rem,2.6vw,2.2rem)/1.02 var(--display);text-transform:uppercase;color:var(--green);margin:0 0 .8rem}
 .zeit-text p{font-size:1.02rem;margin-bottom:.8em}
-.zeit-img img{aspect-ratio:4/3;object-fit:cover;width:100%;border-radius:3px;box-shadow:var(--shadow)}
+.zeit-img img{display:block;width:auto;height:auto;max-width:100%;max-height:520px;margin:0 auto;border-radius:3px;box-shadow:var(--shadow)}
 .zeit-item:nth-child(4n+1) .zeit-img img{transform:rotate(-1deg)}
 .zeit-item:nth-child(4n+3) .zeit-img img{transform:rotate(1deg)}
-.jahr-nav{position:sticky;top:76px;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin-bottom:1rem;scrollbar-width:none;background:linear-gradient(var(--paper) 75%,transparent)}
+.jahr-nav{position:sticky;top:118px;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin-bottom:1rem;scrollbar-width:none;background:linear-gradient(var(--paper) 75%,transparent)}
 .jahr-nav a{flex:none;font:600 .74rem/1 var(--ui);padding:.65em .9em;border-radius:999px;text-decoration:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-soft);background:var(--paper)}
 .jahr-nav a:hover,.jahr-nav a.on{background:var(--green);color:var(--paper)}
 
@@ -561,7 +561,7 @@ p{margin:0 0 1.1em}
 .vogel-svg{position:relative;z-index:2;height:100%;width:auto;max-width:96%;overflow:visible}
 .stange{overflow:hidden;border-radius:18px}
 .vogel-svg .teil{transition:transform 1.2s cubic-bezier(.5,0,.8,.4),opacity 1.2s;transform-box:fill-box;transform-origin:center}
-.vogel-svg .teil.fallen{opacity:0}
+
 .vogel-svg .teil.wackel{animation:wackel .35s}
 @keyframes wackel{25%{transform:rotate(-6deg)}75%{transform:rotate(5deg)}}
 .treffer{position:absolute;z-index:4;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;border:3px solid var(--accent);animation:treffer .5s ease-out forwards}
@@ -626,3 +626,73 @@ p{margin:0 0 1.1em}
 .spiess-ergebnis{font:400 clamp(2.4rem,6vw,4rem)/1 var(--display);text-transform:uppercase;color:var(--accent);margin-top:1.6rem;animation:fadeup .8s both}
 @media (max-width:760px){.termin{grid-template-columns:1fr}.termin .in{padding:0 20px 22px}}
 .vogelschuss h2{margin-bottom:1.2rem}
+
+/* Wordle v2 */
+.wordle-tag{max-width:640px;margin:0 auto;background:var(--card);background-image:var(--grain);border-radius:14px;padding:clamp(20px,3vw,36px);box-shadow:var(--shadow);text-align:center;scroll-margin-top:100px}
+.wordle-kopf{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.wordle-tag .kat{font:600 .74rem var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--brown);margin:0}
+.wordle-tag .kat b{color:var(--accent)}
+.wordle-tag .link{all:unset;cursor:pointer;font:600 .74rem var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.wtipp{font:italic 400 1rem var(--reading);margin:.8rem 0 0;color:var(--ink-soft)}
+.wordle-tag .wgrid{margin:1.4rem auto .6rem;max-width:420px}
+.wcell.flipin{animation:flipin .5s both}
+@keyframes flipin{0%{transform:rotateX(90deg)}100%{transform:none}}
+.keyboard{display:grid;gap:6px;margin:1.2rem auto 0;max-width:560px}
+.krow{display:flex;gap:5px;justify-content:center}
+.key{all:unset;cursor:pointer;flex:1;max-width:44px;height:52px;display:grid;place-items:center;border-radius:6px;background:var(--paper-2);font:600 .95rem var(--ui);color:var(--ink);box-shadow:inset 0 -2px 0 rgba(0,0,0,.08);user-select:none}
+.key.wide{max-width:70px;flex:1.5;font-size:1.1rem}
+.key:active{transform:translateY(1px)}
+.key.ok{background:var(--green);color:var(--paper)}
+.key.da{background:var(--gold);color:#13291d}
+.key.no{background:var(--paper-3);color:var(--ink-soft);opacity:.55}
+.wende{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:1.6rem}
+.archiv{margin-top:2.4rem;text-align:left;scroll-margin-top:100px}
+.archiv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:1rem}
+.arch{all:unset;cursor:pointer;display:grid;gap:2px;padding:12px;border-radius:10px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.arch b{font:400 1.3rem/1 var(--display);color:var(--green)}
+.arch span{font:600 .7rem var(--ui);color:var(--ink-soft)}
+.arch i{font:italic 500 .72rem var(--ui);color:var(--brown)}
+.arch.gewonnen{box-shadow:inset 0 0 0 2px var(--green)}
+.arch.verloren{box-shadow:inset 0 0 0 2px var(--accent)}
+.arch.aktiv{background:var(--paper-2)}
+@media (max-width:560px){.key{height:46px;font-size:.85rem}.krow{gap:3px}}
+[hidden]{display:none!important}
+.d3{padding-top:.12em}
+
+/* Vogelschuss v2 */
+.stange{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='13' fill='none' stroke='%23c8452b' stroke-width='2.5'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%23c8452b'/%3E%3Cpath d='M20 2v10M20 28v10M2 20h10M28 20h10' stroke='%23c8452b' stroke-width='2.5'/%3E%3C/svg%3E") 20 20,crosshair}
+.vogel-svg{height:96%;margin-top:2%}
+.vogel-svg .teil{transition:transform .35s cubic-bezier(.3,1.6,.5,1);transform-box:view-box}
+.vogel-svg .wack{transform-box:fill-box;transform-origin:center}
+.vogel-svg .wack.wackel{animation:wackel .35s}
+.schuss-info{position:absolute;z-index:5;transform:translate(-50%,-140%);font:400 1.2rem var(--display);text-transform:uppercase;color:var(--accent);pointer-events:none;animation:info .9s ease-out forwards;text-shadow:0 1px 0 var(--paper)}
+@keyframes info{to{transform:translate(-50%,-260%);opacity:0}}
+
+/* Wimpelketten & Fähnchen */
+.mit-wimpel{position:relative}
+.wimpel{position:absolute;left:-1%;right:-1%;top:0;height:clamp(64px,7.5vw,118px);pointer-events:none;z-index:2}
+.wimpel svg{width:100%;height:100%;overflow:visible;display:block}
+.wimpel .wp{transform-box:fill-box;transform-origin:50% 0;animation:wimpel 3.4s ease-in-out infinite alternate}
+@keyframes wimpel{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.hero-wimpel{top:-6px;z-index:2}
+.page-wimpel{top:66px}
+.koenig-banner{position:relative}
+.koenig-banner svg{width:100%;height:100%}
+.koenig-banner .wimpel{top:8px}
+.faehnchen-gruppe{display:flex;gap:2px;align-items:flex-end;pointer-events:none}
+.faehnchen{width:30px;height:60px;transform:rotate(var(--r,0deg));transform-origin:50% 100%;animation:wiege 3.8s ease-in-out infinite alternate;overflow:visible}
+.faehnchen .fahn{transform-box:fill-box;transform-origin:0 50%;animation:flatter 1.3s ease-in-out infinite alternate}
+@keyframes wiege{from{transform:rotate(calc(var(--r,0deg) - 4deg))}to{transform:rotate(calc(var(--r,0deg) + 4deg))}}
+@keyframes flatter{from{transform:skewY(-5deg) scaleX(.94)}to{transform:skewY(4deg) scaleX(1.03)}}
+.bei-titel{position:absolute;right:8%;bottom:6px;transform:scale(1.1)}
+.am-boden{position:absolute;bottom:3%;z-index:3}
+.am-boden.links{left:3%}.am-boden.rechts{right:3%}
+.foot-faehnchen{position:absolute;left:0;right:0;bottom:6%;z-index:4;justify-content:space-around;opacity:.95}
+.foot-faehnchen .faehnchen{width:24px;height:48px}
+.no-motion .wimpel .wp,.no-motion .faehnchen,.no-motion .faehnchen .fahn{animation:none!important}
+@media (max-width:760px){.bei-titel{right:0}.page-wimpel{top:70px}}
+
+/* Personenfotos: Ausschnitt nach oben, damit Köpfe sichtbar bleiben */
+.story-img img,.tile img,.irr img,.lied-img img,.photo img{object-position:50% 22%}
+.koenig .bogen img{object-position:50% 15%}
+.d2{padding-top:.1em}

@@ -47,19 +47,24 @@ ICONS = {
 }
 KRONE_SVG = '<svg class="krone" viewBox="0 0 48 30" aria-hidden="true"><path fill="currentColor" d="M2 8l10 9 12-15 12 15 10-9-4 20H6z"/><circle cx="24" cy="3" r="3" fill="currentColor"/></svg>'
 
-VOGEL_SVG = """<svg class="vogel-svg" viewBox="0 0 400 600" role="img" aria-label="Holzvogel auf der Vogelstange">
-<defs>
- <linearGradient id="vholz" x1="0" x2="1"><stop offset="0" stop-color="#9c6a3c"/><stop offset=".5" stop-color="#c99560"/><stop offset="1" stop-color="#8d5e34"/></linearGradient>
- <linearGradient id="vstange" x1="0" x2="1"><stop offset="0" stop-color="#5b3d24"/><stop offset=".5" stop-color="#8a5e38"/><stop offset="1" stop-color="#4a311c"/></linearGradient>
-</defs>
-<rect x="191" y="330" width="18" height="300" rx="4" fill="url(#vstange)"/>
-<g class="teil" data-teil="schwanz"><path d="M200 330 L150 455 Q175 470 188 452 L200 470 L212 452 Q225 470 250 455Z" fill="url(#vholz)" stroke="#5b3d24" stroke-width="3" stroke-linejoin="round"/><path d="M160 448 Q175 460 186 445 M214 445 Q225 460 240 448" stroke="#1f5a3a" stroke-width="7" fill="none" stroke-linecap="round"/></g>
-<g class="teil" data-teil="fluegel-l"><path d="M160 230 C 110 210 60 170 22 90 C 52 112 70 112 84 104 C 80 132 96 146 112 146 C 104 168 122 184 142 186 C 136 202 148 214 162 214Z" fill="url(#vholz)" stroke="#5b3d24" stroke-width="3" stroke-linejoin="round"/><path d="M30 100 C 60 120 80 118 86 110 M88 140 C 100 152 112 152 116 148 M122 180 C 132 190 140 190 146 188" stroke="#c8452b" stroke-width="6" fill="none" stroke-linecap="round"/></g>
-<g class="teil" data-teil="fluegel-r"><path d="M240 230 C 290 210 340 170 378 90 C 348 112 330 112 316 104 C 320 132 304 146 288 146 C 296 168 278 184 258 186 C 264 202 252 214 238 214Z" fill="url(#vholz)" stroke="#5b3d24" stroke-width="3" stroke-linejoin="round"/><path d="M370 100 C 340 120 320 118 314 110 M312 140 C 300 152 288 152 284 148 M278 180 C 268 190 260 190 254 188" stroke="#c8452b" stroke-width="6" fill="none" stroke-linecap="round"/></g>
-<g class="teil" data-teil="rumpf"><ellipse cx="200" cy="262" rx="52" ry="86" fill="url(#vholz)" stroke="#5b3d24" stroke-width="3"/><path d="M176 232 h48 v38 q0 30 -24 40 q-24 -10 -24 -40z" fill="#f2e6c9" stroke="#5b3d24" stroke-width="2.5"/><path d="M200 236 v68 M180 262 h40" stroke="#1f5a3a" stroke-width="7"/></g>
-<g class="teil" data-teil="kopf"><circle cx="200" cy="168" r="30" fill="url(#vholz)" stroke="#5b3d24" stroke-width="3"/><path d="M226 166 L252 176 L226 184Z" fill="#d4a535" stroke="#5b3d24" stroke-width="2.5" stroke-linejoin="round"/><circle cx="212" cy="160" r="4.5" fill="#13291d"/></g>
-<g class="teil" data-teil="krone"><path d="M176 140 L180 112 L190 126 L200 104 L210 126 L220 112 L224 140Z" fill="#d4a535" stroke="#7a5a12" stroke-width="2.5" stroke-linejoin="round"/><circle cx="200" cy="104" r="4" fill="#c8452b"/></g>
-</svg>"""
+def _vogel_svg():
+    """Holzvogel (erzeugt mit GPT Image 2.6 als SVG), mit Stange und trennbaren Teilen."""
+    import re
+    src = (ROOT / "assets" / "vogel-gpt-image-2.svg").read_text(encoding="utf-8")
+    inner = src[src.index("<defs"):src.rindex("</svg>")] if "<defs" in src else src[src.index(">", src.index("<svg")) + 1:src.rindex("</svg>")]
+    inner = re.sub(r"<title>.*?</title>|<desc>.*?</desc>", "", inner, flags=re.S)
+    hp = {"krone": 2, "kopf": 3, "fluegel-l": 4, "fluegel-r": 4, "schwanz": 3, "rumpf": 8}
+    origin = {"krone": "511px 132px", "kopf": "530px 382px", "fluegel-l": "350px 500px", "fluegel-r": "674px 500px", "schwanz": "512px 752px", "rumpf": "511px 575px"}
+    inner = inner.replace("</g>", "</g></g></g>")
+    inner = re.sub(r'<g id="([a-z-]+)"', lambda m: f'<g class="teil" data-teil="{m.group(1)}" data-hp="{hp.get(m.group(1), 3)}" style="transform-origin:{origin.get(m.group(1), "center")}"><g class="wack"><g', inner)
+    inner = inner.replace('id="wood-grad"', 'id="v-wood"').replace("url(#wood-grad)", "url(#v-wood)")
+    for g in ("green", "white", "gold"):
+        inner = inner.replace(f'id="{g}-grad"', f'id="v-{g}"').replace(f"url(#{g}-grad)", f"url(#v-{g})")
+    pole = ('<defs><linearGradient id="v-stange" x1="0" x2="1"><stop offset="0" stop-color="#4a311c"/><stop offset=".45" stop-color="#8a5e38"/><stop offset="1" stop-color="#3e2914"/></linearGradient></defs>'
+            '<rect x="492" y="640" width="40" height="940" rx="6" fill="url(#v-stange)"/><rect x="478" y="640" width="68" height="26" rx="6" fill="#5b3d24"/>')
+    return f'<svg class="vogel-svg" viewBox="0 -20 1024 1600" role="img" aria-label="Holzvogel auf der Vogelstange"><g class="vogel-holes"></g>{pole}{inner}</svg>'
+
+
 
 RESSORTS = [
     ("On Tour", "/reisen/", "tour", "ressort-tour"),
@@ -94,7 +99,7 @@ def page(path, title, body, desc="Jägerzug Germania 1874 – der letzte Jägerz
     foot_art_html = f'<div class="foot-art"><img src="{foot_art}" alt="" loading="lazy"></div>' if foot_art else '<div class="lay l3" data-parallax="-0.06"></div><div class="lay l4"></div>'
     foot_tier = ill("footer-hirsch")
     foot_tier_html = f'<img class="foot-tier" src="{foot_tier}" alt="" loading="lazy">' if foot_tier else ""
-    ambient = "/audio/ambiente.mp3" if (PUB / "audio" / "ambiente.mp3").exists() else ("/audio/die-alten-germanen-chor.mp3" if (PUB / "audio" / "die-alten-germanen-chor.mp3").exists() else "/audio/die-alten-germanen.mp3")
+    ambient = "/audio/hintergrund-klavier.mp3" if (PUB / "audio" / "hintergrund-klavier.mp3").exists() else "/audio/ambiente.mp3" if (PUB / "audio" / "ambiente.mp3").exists() else ("/audio/die-alten-germanen-chor.mp3" if (PUB / "audio" / "die-alten-germanen-chor.mp3").exists() else "/audio/die-alten-germanen.mp3")
     doc = f"""<!DOCTYPE html>
 <html lang="de" data-theme="tag">
 <head>
@@ -156,7 +161,7 @@ def page(path, title, body, desc="Jägerzug Germania 1874 – der letzte Jägerz
     <div><h4>Ressorts</h4><ul><li><a href="/reisen/">Reisen</a></li><li><a href="/essen/">Essen</a></li><li><a href="/lieder/">Lieder</a></li><li><a href="/wordle/">Wordle</a></li><li><a href="/woerterbuch/">Wörterbuch</a></li></ul></div>
     <div><h4>Navigation</h4><ul><li><a href="/">Home</a></li><li><a href="/kontakt/">Kontakt</a></li><li><a href="/mitglieder/">Mitgliederbereich</a></li></ul></div>
   </div>
-  <div class="foot-mark"><div class="lay l1" data-parallax="0.10"></div><div class="lay l2" data-parallax="0.05"></div><div class="foot-word" aria-hidden="true">Germania</div>{foot_tier_html}{foot_art_html}</div>
+  <div class="foot-mark"><div class="lay l1" data-parallax="0.10"></div><div class="lay l2" data-parallax="0.05"></div><div class="foot-word" aria-hidden="true">Germania</div>{foot_tier_html}{foot_art_html}{faehnchen(9, "foot-faehnchen", seed=21)}</div>
   <div class="foot-base"><div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem"><span>© {YEAR} by Germania 1874. All rights reserved.</span><span>Jägerzug Germania · St. Sebastianus Schützenbruderschaft Hemmerden</span></div></div>
 </footer>
 <script src="/js/germania.js?v={VERSION}" defer></script>
@@ -181,11 +186,78 @@ def blocks_html(blocks):
     return "\n".join(out)
 
 
-def page_hero(eyebrow, title, lead="", extra=""):
-    return f"""<section class="page-hero"><div class="wrap grid">
+def page_hero(eyebrow, title, lead="", extra="", farbe="gruen"):
+    return f"""<section class="page-hero mit-wimpel">{wimpel(farbe, "page-wimpel", sag=36, parallax="0.15", n=30, seed=len(eyebrow))}<div class="wrap grid">
   <div><p class="eyebrow rv">{e(eyebrow)}</p><h1 class="d1 rv dl1">{title}</h1></div>
   <div class="rv dl2">{f'<p class="lead">{e(lead)}</p>' if lead else ''}{extra}</div>
 </div></section>"""
+
+
+# ---------------------------------------------------------------- Wimpelketten & Fähnchen
+WIMPEL_FARBEN = {
+    "gruen": ("#1f5a3a", "#f4efe2"),
+    "rot": ("#c8452b", "#f4efe2"),
+    "blau": ("#2f5d8a", "#f4efe2"),
+    "bunt": ("#1f5a3a", "#f4efe2", "#c8452b", "#d4a535", "#2f5d8a", "#f4efe2"),
+}
+
+
+def wimpel(farbe="gruen", cls="", sag=46, parallax=None, n=30, seed=1):
+    """Wimpelkette als SVG: durchhängende Schnur mit dreieckigen Wimpeln."""
+    import math, random
+    rnd = random.Random(seed)
+    W, H = 1200, sag + 70
+    cols = WIMPEL_FARBEN.get(farbe, WIMPEL_FARBEN["gruen"])
+    y0 = 8
+    pts = lambda t: ((1 - t) ** 2 * 0 + 2 * (1 - t) * t * 600 + t * t * W, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * y0)
+    flags = []
+    for i in range(n):
+        t = (i + .5) / n
+        x, y = pts(t)
+        x2, y2 = pts(min(1, t + .001))
+        ang = math.degrees(math.atan2(y2 - y, x2 - x))
+        c = cols[i % len(cols)]
+        w, h = 30, 40 + rnd.uniform(-3, 3)
+        delay = rnd.uniform(0, 2.5)
+        flags.append(f'<g transform="translate({x:.1f} {y:.1f}) rotate({ang:.1f})"><path class="wp" style="animation-delay:-{delay:.2f}s" d="M{-w/2:.1f} 0 L{w/2:.1f} 0 L0 {h:.1f}Z" fill="{c}" stroke="rgba(0,0,0,.18)" stroke-width="1"/></g>')
+    schnur = f'<path d="M0 {y0} Q600 {y0 + sag * 2} {W} {y0}" fill="none" stroke="#6b4f36" stroke-width="2.4"/>'
+    par = f' data-parallax="{parallax}"' if parallax is not None else ""
+    return f'<div class="wimpel {cls}"{par} aria-hidden="true"><svg viewBox="0 0 {W} {H}" preserveAspectRatio="none">{schnur}{"".join(flags)}</svg></div>'
+
+
+def faehnchen(n=1, cls="", seed=3):
+    """Kleine grün-weiße Germania-Fähnchen am Stab."""
+    import random
+    rnd = random.Random(seed)
+    out = []
+    for i in range(n):
+        d = rnd.uniform(0, 1.6)
+        rot = rnd.uniform(-12, 12)
+        out.append(f'<svg class="faehnchen" style="--r:{rot:.1f}deg;animation-delay:-{d:.2f}s" viewBox="0 0 60 120" aria-hidden="true"><rect x="6" y="6" width="3.5" height="112" rx="1.5" fill="#8a5e38"/><g class="fahn" style="animation-delay:-{d:.2f}s"><path d="M9 8 C 24 4, 38 12, 56 8 L 56 24 C 38 28, 24 20, 9 24Z" fill="#1f5a3a"/><path d="M9 24 C 24 20, 38 28, 56 24 L 56 40 C 38 44, 24 36, 9 40Z" fill="#f7f3e8" stroke="rgba(0,0,0,.12)" stroke-width=".8"/></g><circle cx="7.8" cy="6" r="3.2" fill="#d4a535"/></svg>')
+    return f'<div class="faehnchen-gruppe {cls}" aria-hidden="true">{"".join(out)}</div>'
+
+
+def koenige_banner():
+    p = ill("koenige-banner")
+    if p:
+        return f'<div class="wrap banner rv"><img src="{p}" alt="" loading="eager"></div>'
+    import math
+    plates = ""
+    for i in range(15):
+        a = math.radians(200 + i * (140 / 14))
+        x, y = 600 + 300 * math.cos(a) * -1, 40 + 210 * math.sin(a) * -1
+        r = 26 if i % 2 else 20
+        plates += f'<g><circle cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="url(#silber)" stroke="#7e7a70" stroke-width="2"/><circle cx="{x:.0f}" cy="{y:.0f}" r="{r-8}" fill="none" stroke="#b9b4a6" stroke-width="1.5"/></g>'
+    svg = f"""<svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><radialGradient id="silber" cx=".35" cy=".3"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d9d6cc"/><stop offset="1" stop-color="#9c978a"/></radialGradient>
+<pattern id="kronen" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M20 52l6 5 8-11 8 11 6-5-3 13H23z" fill="rgba(242,230,201,.06)"/></pattern></defs>
+<rect width="1200" height="380" fill="#1f5a3a"/><rect width="1200" height="380" fill="url(#kronen)"/>
+<path d="M300 40 Q600 330 900 40" fill="none" stroke="#b9b4a6" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>
+{plates}
+<g transform="translate(600 300)"><circle r="54" fill="url(#silber)" stroke="#7e7a70" stroke-width="3"/><path d="M-26 8l10 8 16-22 16 22 10-8-6 22h-40z" fill="#d4a535" stroke="#7a5a12" stroke-width="2"/><circle r="40" fill="none" stroke="#b9b4a6" stroke-width="2"/></g>
+<g transform="translate(600 92) scale(.78)" fill="#d4a535" stroke="#7a5a12" stroke-width="3" stroke-linejoin="round"><path d="M-90 40 L-100 -40 L-50 0 L0 -70 L50 0 L100 -40 L90 40Z"/><rect x="-92" y="40" width="184" height="22" rx="4"/><circle cy="-74" r="9" fill="#c8452b"/><circle cx="-100" cy="-44" r="7" fill="#c8452b"/><circle cx="100" cy="-44" r="7" fill="#c8452b"/></g>
+</svg>"""
+    return f'<div class="wrap banner koenig-banner rv">{svg}{wimpel("gruen", "im-banner", sag=30, n=26, seed=5)}</div>'
 
 
 # ====================================================================== Seiten
@@ -245,6 +317,7 @@ def build_home():
 <section class="hero">
   <div class="hero-layers"><div class="hero-par" data-parallax="0.22" style="position:absolute;inset:0">{''.join(arts)}</div><div class="schwalben" aria-hidden="true">{swallow*3}</div><div class="gluehwuermchen" aria-hidden="true">{gluehen}</div></div>
   {front_html}
+  {wimpel("gruen", "hero-wimpel", sag=40, parallax="0.12", n=32, seed=2)}
   <div class="hero-card">{''.join(cards)}</div>
   <div class="hero-dots">{dots}</div>
 </section>
@@ -253,7 +326,7 @@ def build_home():
   <div class="wrap split r">
     <div>
       <p class="eyebrow rv">Jägerzug Germania · seit 1874</p>
-      <h2 class="d1 rv">Komm<br>rein<span class="dot">.</span></h2>
+      <div style="position:relative"><h2 class="d1 rv">Komm<br>rein<span class="dot">.</span></h2>{faehnchen(3, "bei-titel", seed=7)}</div>
       <div class="glance rv dl1">
         <p class="eyebrow">Auf einen Blick</p>
         <dl>
@@ -273,17 +346,8 @@ def build_home():
   </div>
 </section>
 
-<section class="sec tight" style="padding-top:0">
-  <div class="wrap folge">
-    <figure class="f1 rv" data-parallax="0.04">{foto('hist-1952', 'Germania 1952 am Schnitzlerplatz')}<figcaption class="cap">1952 · Schnitzlerplatz bei Preckels</figcaption></figure>
-    <figure class="f2 rv dl1" data-parallax="-0.08">{foto('hist-1968', 'Königinnensingen')}<figcaption class="cap">1968 · Das erste Königinnensingen</figcaption></figure>
-    <figure class="f3 rv dl2" data-parallax="0.1">{foto('hist-1997', 'Wachlokal')}<figcaption class="cap">1997 · Wachablösung</figcaption></figure>
-    <figure class="f4 rv" data-parallax="-0.05">{foto('see-abendessen', 'Abendessen in Werdum')}<figcaption class="cap">2025 · Fischfetischisten und Fleischfanatiker</figcaption></figure>
-    <p class="folge-text lead rv">Marschieren, Fackelbau, Ankerfest, Königinnensingen – und dazwischen immer ein Kaltgetränk im Wachlokal.</p>
-  </div>
-</section>
-
-<section class="sec" id="vogelschuss">
+<section class="sec mit-wimpel" id="vogelschuss">
+  {wimpel("rot", "", sag=40, parallax="0.08", n=30, seed=6)}
   <div class="wrap vogelschuss">
     <div>
       <p class="eyebrow rv">Mitmachen</p>
@@ -294,7 +358,8 @@ def build_home():
     </div>
     <div class="stange rv dl1" data-stange>
       <div class="stange-bg" aria-hidden="true">{STANGE_BG}</div>
-      {VOGEL_SVG}
+      {_vogel_svg()}
+      {faehnchen(4, "am-boden links", seed=11)}{faehnchen(4, "am-boden rechts", seed=12)}
       <div class="koenig-meldung" role="status"><svg viewBox="0 0 48 30" aria-hidden="true"><path fill="currentColor" d="M2 8l10 9 12-15 12 15 10-9-4 20H6z"/></svg><p class="eyebrow" style="margin:0 0 .4rem">Neuer Regimentskönig</p><h3 class="d3" style="margin-bottom:.6rem">Du bist König<span class="dot">!</span></h3><p class="small" data-meldung></p><button class="btn" type="button" data-neu style="margin-top:.6rem">Nochmal</button></div>
     </div>
   </div>
@@ -308,7 +373,8 @@ def build_home():
   </div>
 </section>
 
-<section class="sec">
+<section class="sec mit-wimpel">
+  {wimpel("bunt", "", sag=34, parallax="0.06", n=34, seed=4)}
   <div class="wrap">
     <div class="split"><div><p class="eyebrow rv">Ressorts</p><h2 class="d2 rv">Wähl deinen<br>eigenen Weg</h2></div><p class="rv dl1" style="align-self:end">Reisen, Könige, Lieder und Leberkäse. Dazu ein Wörterbuch für alles, was man in Hemmerden so sagt – und ein Wordle für die Wartezeit am Wachlokal.</p></div>
     <div class="ressorts">{ressorts}</div>
@@ -405,7 +471,7 @@ def build_koenige():
         cards = "".join(f'<figure class="koenig rv dl{i%4}"><div class="bogen">{foto(img, name)}</div><figcaption><b>{e(name)}</b><span>{y}</span></figcaption></figure>' for i, (name, y, img) in enumerate(ks))
         out += f'<section class="aera"><div class="aera-head rv"><h2 class="d3">{e(era)}</h2><span class="small">{len(ks)} Regimentskönige</span></div><div class="koenige">{cards}</div></section>'
     body = page_hero("Unsere Könige", "Königs-<br>silber<span class=dot>.</span>", "Wer den Vogel von der Stange holt, macht die Germania zum Königszug. Diese Germanen haben es geschafft.") + \
-        f'<div class="wrap banner rv">{foto("stock-tradition", "Traditionelle Mode", loading="eager")}</div><section class="sec tight"><div class="wrap">{out}</div></section>'
+        koenige_banner() + f'<section class="sec tight"><div class="wrap">{out}</div></section>'
     page("/koenige/", "Könige · Germania 1874", body)
 
 
@@ -477,14 +543,23 @@ def build_lieder():
 
 
 def build_wordle():
-    ws = "".join(f'''<div class="wordle rv dl{i}" data-w="{base64.b64encode(w['loesung'].encode()).decode()}">
-  <p class="kat">Rätsel {i+1} · Kategorie: <b>{e(w['kategorie'])}</b></p>
-  <div class="wgrid" aria-live="polite"></div>
-  <div class="winput"><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Dein Tipp ({len(w['loesung'])} Buchstaben)" placeholder="{'·'*len(w['loesung'])}"><button class="btn" type="button">Raten</button></div>
-  <p class="wmsg" role="status"></p>
-</div>''' for i, w in enumerate(C.WORDLES))
-    body = page_hero("Wordle", "Germania-<br>Wordle<span class=dot>.</span>", "Sieben Buchstaben, fünf Versuche. Grün sitzt, Gold ist drin, aber woanders. Wer’s nicht schafft, gibt eine Runde.") + \
-        f'<section class="sec tight" style="padding-top:0"><div class="wrap"><div class="wordles">{ws}</div><div class="photo tilt-l rv" style="max-width:520px;margin:5rem auto 0">{foto("hist-1952", "Germania 1952 am Schnitzlerplatz bei Preckels")}<p class="cap">Germania 1952 · Schnitzlerplatz bei Preckels</p></div></div></section>'
+    data = {"start": C.WORDLE_START, "w": [[base64.b64encode(w.encode("utf-8")).decode(), h] for w, h in C.WORDLES]}
+    keys = ["QWERTZUIOPÜ", "ASDFGHJKLÖÄ", "↵YXCVBNM⌫"]
+    kb = "".join('<div class="krow">' + "".join(
+        f'<button type="button" class="key{" wide" if k in "↵⌫" else ""}" data-k="{ {"↵": "ENTER", "⌫": "BACK"}.get(k, k) }" aria-label="{ {"↵": "Raten", "⌫": "Löschen"}.get(k, k) }">{k}</button>' for k in row) + '</div>' for row in keys)
+    body = page_hero("Germania-Wordle", "Jeden Tag<br>ein Wort<span class=dot>.</span>", "Ein Begriff aus dem Schützenwesen, fünf Versuche. Grün sitzt, Gold ist drin, aber woanders. Wer’s nicht schafft, gibt eine Runde.") + f'''
+<section class="sec tight" style="padding-top:0"><div class="wrap">
+  <div class="wordle-tag" id="wordle" data-json=\'{html.escape(json.dumps(data, ensure_ascii=False), quote=True)}\'>
+    <div class="wordle-kopf"><p class="kat" data-titel>Wordle</p><button type="button" class="link" data-tipp>Tipp anzeigen</button></div>
+    <p class="wtipp" data-tipptext hidden></p>
+    <div class="wgrid" aria-live="polite"></div>
+    <p class="wmsg" role="status"></p>
+    <div class="keyboard">{kb}</div>
+    <div class="wende" hidden><button class="btn" type="button" data-archiv>Ältere Wordle spielen →</button><button class="btn ghost" type="button" data-heute hidden>Zum heutigen Wordle</button></div>
+    <div class="archiv" hidden><h3 class="d3">Ältere Wordle</h3><div class="archiv-grid"></div></div>
+  </div>
+  <div class="photo tilt-l rv" style="max-width:520px;margin:5rem auto 0">{foto("hist-1952", "Germania 1952 am Schnitzlerplatz bei Preckels")}<p class="cap">Germania 1952 · Schnitzlerplatz bei Preckels</p></div>
+</div></section>'''
     page("/wordle/", "Wordle · Germania 1874", body)
 
 

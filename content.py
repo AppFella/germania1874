@@ -206,7 +206,38 @@ LIEDER = [
   "text": ["Die offizielle Hymne der Germania ist ohne Zweifel das Lied \"Die Alten Germanen\" in diversen Audiobibliotheken auch als \"Es lagen/ saßen die alten Germanen\" geführt. Das lied stammt aus längst vergangenen Zeiten und besingt wiederum noch viel weit entferntere Zeiten. Der Text handelt vom römoschen Legionär Tacitus, welcher bei seiner Reise durch germanische Gefilde eben auf zahlreiche Mitglieder dieses Stammes trifft. Die Germanen ihm scheinheilig, freundlich gestimmt, laden Tacitus ein mit ihnen zu trinken, natürlich wissend, das der Römer im Punkto Trinkfestigkeit den Germanen um Längen unterlegen sei. Und so endete das Saufgelage erst in den fürhen Morgenstunden. Das Lied endet mit dem Tacitus Erwachen, welches von einem massiven Kater begleitet wird. Voller Erfurcht und Scham über seine nicht vorhandene Trinkfestigkeit und die peinliche Lage in der er sich wiederfindet schreibt Tazitus letztenendes mit zitternden Händen: \"Heil dir Germania\"."]},
 ]
 
+# Tägliches Germania-Wordle: Begriffe rund um Schützenwesen und Schützenfest.
+# Ab WORDLE_START gibt es jeden Tag ein neues Wort, nach 30 Tagen beginnt die Liste von vorn.
+WORDLE_START = "2026-12-20"
 WORDLES = [
- {"kategorie": "Name", "loesung": "BIRBAUM"},
- {"kategorie": "Gesöff", "loesung": "ALTBIER"},
+ ("VOGEL", "Wird beim Königsschießen von der Stange geholt"),
+ ("FACKEL", "Wird wochenlang gebaut und am Schützenfest durchs Dorf gezogen"),
+ ("KÖNIG", "Holt den Vogel runter"),
+ ("MARSCH", "Gleichschritt mit Musik"),
+ ("FAHNE", "Wird vorneweg getragen – bei uns von 1874"),
+ ("TAMBOUR", "Trommler im Spielmannszug"),
+ ("KIRMES", "Das Fest im Dorf mit Karussell"),
+ ("PARADE", "Der Vorbeimarsch vor dem Königspaar"),
+ ("SCHÜTZE", "Mitglied der Bruderschaft"),
+ ("KETTE", "Silber um den Hals des Königs"),
+ ("ORDEN", "Gibt es für lange Treue"),
+ ("JÄGER", "Unsere Zuggattung"),
+ ("TROMMEL", "Gibt den Takt beim Marschieren vor"),
+ ("WIMPEL", "Hängt in Ketten über der Straße"),
+ ("SPIESS", "Kümmert sich um die Zugkasse"),
+ ("OBERST", "Führt das Regiment"),
+ ("UNIFORM", "Wird am Schützenfest getragen"),
+ ("KRONE", "Ziert den Kopf des Vogels"),
+ ("GEWEHR", "Damit wird auf den Vogel geschossen"),
+ ("KUTSCHE", "Darin fährt das Königspaar"),
+ ("KOMPANIE", "Größere Einheit im Schützenregiment"),
+ ("REGIMENT", "Alle Züge der Bruderschaft zusammen"),
+ ("FESTZUG", "Alle Züge marschieren durchs Dorf"),
+ ("MAJOR", "Dienstgrad zwischen Hauptmann und Oberst"),
+ ("BIERZELT", "Hier wird nach dem Umzug gefeiert"),
+ ("PRINZ", "Der junge König unter den Schülern"),
+ ("HOFSTAAT", "Gefolge des Königspaars"),
+ ("KRANZ", "Wird zum Gedenken niedergelegt"),
+ ("FEDER", "Steckt am Jägerhut"),
+ ("ALTBIER", "Kommt im Verhältnis 1:4 nach dem Pils"),
 ]

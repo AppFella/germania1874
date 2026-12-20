@@ -104,34 +104,99 @@
     fit(false);
   }
 
-  /* Wordle */
-  $$('.wordle').forEach(w => {
-    const sol = atob(w.dataset.w).toUpperCase(), L = sol.length, MAX = 5;
-    const grid = $('.wgrid', w), input = $('input', w), msg = $('.wmsg', w), btn = $('button', w);
-    let row = 0, done = false;
-    for (let k = 0; k < L * MAX; k++) { const c = document.createElement('div'); c.className = 'wcell'; grid.appendChild(c); }
-    const cells = $$('.wcell', grid);
-    input.maxLength = L;
-    input.addEventListener('input', () => {
-      input.value = input.value.replace(/[^a-zäöüß]/gi, '').toUpperCase();
-      for (let k = 0; k < L; k++) { const c = cells[row * L + k]; if (!c) break; c.textContent = input.value[k] || ''; c.classList.toggle('filled', !!input.value[k]); }
-    });
-    const guess = () => {
-      if (done) return;
-      const g = input.value.toUpperCase();
-      if (g.length !== L) { msg.textContent = `Das Wort muss ${L} Buchstaben lang sein!`; return; }
-      const res = Array(L).fill('no'), rest = sol.split('');
+  /* Wordle – täglich ein Wort, mit Archiv */
+  const wr = $('#wordle');
+  if (wr) {
+    const D = JSON.parse(wr.dataset.json);
+    const dec = b => new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
+    const tag0 = new Date(D.start + 'T00:00:00');
+    const heute = new Date(); heute.setHours(0, 0, 0, 0);
+    const heuteIdx = Math.max(0, Math.round((heute - tag0) / 864e5));
+    const MAX = 5;
+    const grid = $('.wgrid', wr), msg = $('.wmsg', wr), titel = $('[data-titel]', wr), tippBtn = $('[data-tipp]', wr), tippText = $('[data-tipptext]', wr);
+    const wende = $('.wende', wr), archiv = $('.archiv', wr), agrid = $('.archiv-grid', wr), heuteBtn = $('[data-heute]', wr);
+    const keys = $$('.key', wr);
+    let idx, sol, L, state, cur = '';
+    const key = i => 'germania-wordle-' + (i + 1);
+    const load = i => { try { return JSON.parse(store.get(key(i))) || { g: [], done: false, won: false }; } catch (e) { return { g: [], done: false, won: false }; } };
+    const save = () => store.set(key(idx), JSON.stringify(state));
+    const bewerte = g => {
+      const res = Array(L).fill('no'), rest = [...sol];
       for (let k = 0; k < L; k++) if (g[k] === sol[k]) { res[k] = 'ok'; rest[k] = null; }
       for (let k = 0; k < L; k++) if (res[k] !== 'ok') { const j = rest.indexOf(g[k]); if (j > -1) { res[k] = 'da'; rest[j] = null; } }
-      res.forEach((r, k) => { const c = cells[row * L + k]; setTimeout(() => { c.classList.add('flip', r); }, k * 120); });
-      row++; input.value = ''; msg.textContent = '';
-      if (g === sol) { done = true; setTimeout(() => msg.textContent = 'Gewonnen! Prost.', L * 120 + 200); }
-      else if (row >= MAX) { done = true; setTimeout(() => msg.textContent = 'Leider verloren. Gesucht war: ' + sol, L * 120 + 200); }
-      if (done) { input.disabled = true; btn.disabled = true; }
+      return res;
     };
-    btn.addEventListener('click', guess);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') guess(); });
-  });
+    const malen = (anim) => {
+      grid.style.gridTemplateColumns = `repeat(${L},1fr)`;
+      grid.style.maxWidth = (L * 62) + 'px';
+      grid.innerHTML = '';
+      const rang = { no: 1, da: 2, ok: 3 }, kstat = {};
+      for (let r = 0; r < MAX; r++) {
+        const g = state.g[r], res = g ? bewerte(g) : null;
+        for (let k = 0; k < L; k++) {
+          const c = document.createElement('div'); c.className = 'wcell';
+          if (g) { c.textContent = g[k]; c.classList.add(res[k]); if (anim && r === state.g.length - 1) { c.style.animationDelay = k * .12 + 's'; c.classList.add('flipin'); } if (!kstat[g[k]] || rang[res[k]] > rang[kstat[g[k]]]) kstat[g[k]] = res[k]; }
+          else if (r === state.g.length && !state.done && cur[k]) { c.textContent = cur[k]; c.classList.add('filled'); }
+          grid.appendChild(c);
+        }
+      }
+      keys.forEach(b => { b.classList.remove('ok', 'da', 'no'); const s = kstat[b.dataset.k]; if (s) b.classList.add(s); });
+    };
+    const ende = () => {
+      if (!state.done) { wende.hidden = true; return; }
+      msg.textContent = state.won ? ['Volltreffer im ersten Versuch!', 'Stark. Das gibt einen Orden.', 'Gut geschossen!', 'Knapp, aber König.', 'Puh – gerade so.'][state.g.length - 1] : `Leider vorbei. Gesucht war: ${sol}`;
+      wende.hidden = false;
+    };
+    const spiel = i => {
+      idx = i; sol = dec(D.w[i % D.w.length][0]).toUpperCase(); L = [...sol].length; sol = [...sol];
+      state = load(i); cur = '';
+      titel.innerHTML = `Wordle <b>#${i + 1}</b> · ${i === heuteIdx ? 'heute' : new Date(tag0.getTime() + i * 864e5).toLocaleDateString('de-DE', { day: '2-digit', month: 'long' })} · ${L} Buchstaben`;
+      tippText.textContent = 'Tipp: ' + D.w[i % D.w.length][1]; tippText.hidden = true; tippBtn.hidden = false;
+      msg.textContent = ''; heuteBtn.hidden = i === heuteIdx; archiv.hidden = true;
+      malen(false); ende();
+    };
+    const raten = () => {
+      if (state.done) return;
+      const g = [...cur];
+      if (g.length !== L) { msg.textContent = `Das Wort hat ${L} Buchstaben.`; return; }
+      state.g.push(g); cur = '';
+      if (g.join('') === sol.join('')) { state.done = true; state.won = true; }
+      else if (state.g.length >= MAX) state.done = true;
+      save(); malen(true); msg.textContent = '';
+      setTimeout(ende, L * 120 + 300);
+    };
+    const tippe = k => {
+      if (state.done) return;
+      if (k === 'ENTER') return raten();
+      if (k === 'BACK') cur = [...cur].slice(0, -1).join('');
+      else if ([...cur].length < L && /^[A-ZÄÖÜ]$/.test(k)) cur += k;
+      msg.textContent = ''; malen(false);
+    };
+    keys.forEach(b => b.addEventListener('click', () => tippe(b.dataset.k)));
+    document.addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,textarea')) return;
+      const r = wr.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      if (e.key === 'Enter') { e.preventDefault(); tippe('ENTER'); }
+      else if (e.key === 'Backspace') tippe('BACK');
+      else if (/^[a-zäöüA-ZÄÖÜ]$/.test(e.key)) tippe(e.key.toUpperCase());
+      else if (e.key === 'ß') { tippe('S'); tippe('S'); }
+    });
+    tippBtn.addEventListener('click', () => { tippText.hidden = false; tippBtn.hidden = true; });
+    $('[data-archiv]', wr).addEventListener('click', () => {
+      const von = Math.max(0, heuteIdx - 29);
+      let h = '';
+      for (let i = heuteIdx; i >= von; i--) {
+        const st = load(i);
+        const d = new Date(tag0.getTime() + i * 864e5).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+        h += `<button type="button" class="arch${i === idx ? ' aktiv' : ''} ${st.done ? (st.won ? 'gewonnen' : 'verloren') : ''}" data-i="${i}"><b>#${i + 1}</b><span>${i === heuteIdx ? 'Heute' : d}</span><i>${st.done ? (st.won ? '✓ gelöst' : '✗ verloren') : (st.g.length ? 'angefangen' : 'offen')}</i></button>`;
+      }
+      agrid.innerHTML = h + (heuteIdx === 0 ? '<p class="small" style="grid-column:1/-1">Das Germania-Wordle startet heute. Ab morgen sammeln sich hier die älteren Rätsel.</p>' : '');
+      archiv.hidden = false; archiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    agrid.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; spiel(+b.dataset.i); wr.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    heuteBtn.addEventListener('click', () => spiel(heuteIdx));
+    spiel(heuteIdx);
+  }
 
   /* Wörterbuch */
   const wb = $('#wb');
@@ -235,54 +300,86 @@
     } catch (e) {}
   };
 
-  /* Vogelschuss */
+  /* Vogelschuss – Treffer zählen dort, wo man hinzielt */
   const stange = $('[data-stange]');
   if (stange) {
     const svg = $('.vogel-svg', stange);
     const sec = stange.closest('section');
     const outS = $('[data-schuesse]', sec), outT = $('[data-teile]', sec), outR = $('[data-rekord]', sec);
     const meldung = $('.koenig-meldung', stange), mtext = $('[data-meldung]', stange);
+    const NS = 'http://www.w3.org/2000/svg';
     let schuesse = 0, fertig = false;
     let rekord = parseInt(store.get('germania-vogel-rekord') || '0', 10) || 0;
     if (rekord) outR.textContent = rekord;
     const teile = () => $$('.teil:not(.fallen)', svg);
-    const reihenfolge = ['krone', 'kopf', 'fluegel-l', 'fluegel-r', 'schwanz', 'rumpf'];
     const update = () => { outS.textContent = schuesse; outT.textContent = teile().length; };
-    const spaene = (x, y, n = 8) => { for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.className = 'span'; s.style.left = x + 'px'; s.style.top = y + 'px'; s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); s.style.setProperty('--dy', (Math.random() * 180 + 60) + 'px'); s.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg'); stange.appendChild(s); setTimeout(() => s.remove(), 1100); } };
+    const pt = (cx, cy) => { const p = svg.createSVGPoint(); p.x = cx; p.y = cy; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+    const spaene = (x, y, n) => { for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.className = 'span'; s.style.left = x + 'px'; s.style.top = y + 'px'; s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); s.style.setProperty('--dy', (Math.random() * 180 + 40) + 'px'); s.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg'); stange.appendChild(s); setTimeout(() => s.remove(), 1100); } };
+    const info = (x, y, t) => { const e = document.createElement('span'); e.className = 'schuss-info'; e.textContent = t; e.style.left = x + 'px'; e.style.top = y + 'px'; stange.appendChild(e); setTimeout(() => e.remove(), 900); };
     const konfetti = () => { const cols = ['#1f5a3a', '#c8452b', '#d4a535', '#f2e6c9']; for (let i = 0; i < 70; i++) { const k = document.createElement('i'); k.className = 'konfetti'; k.style.left = (40 + Math.random() * 20) + '%'; k.style.top = '30%'; k.style.background = cols[i % 4]; k.style.setProperty('--dx', (Math.random() * 600 - 300) + 'px'); k.style.setProperty('--dy', (Math.random() * 500 + 100) + 'px'); k.style.setProperty('--rot', (Math.random() * 1080) + 'deg'); k.style.animationDelay = (Math.random() * .3) + 's'; stange.appendChild(k); setTimeout(() => k.remove(), 2800); } };
-    const schuss = (x, y) => {
+    const sag = { 'fluegel-l': d => `rotate(${-d * 5}deg)`, 'fluegel-r': d => `rotate(${d * 5}deg)`, 'kopf': d => `rotate(${d * 6}deg)`, 'krone': d => `rotate(${-d * 9}deg) translate(${d * 6}px,0)`, 'schwanz': d => `rotate(${d * 5}deg)`, 'rumpf': d => `rotate(${(d % 2 ? 1 : -1) * Math.min(d, 6) * .8}deg)` };
+    const fallen = (t, delay = 0) => {
+      if (t.classList.contains('fallen')) return;
+      t.classList.add('fallen');
+      const dir = Math.random() < .5 ? -1 : 1;
+      setTimeout(() => {
+        t.style.transition = 'transform 1.3s cubic-bezier(.55,0,.85,.35), opacity 1.3s .2s';
+        t.style.transform = `translate(${dir * (90 + Math.random() * 160)}px, ${1500}px) rotate(${dir * (140 + Math.random() * 260)}deg)`;
+        t.style.opacity = 0;
+        setTimeout(() => plopp(70, .2, false), 900);
+      }, delay);
+    };
+    const koenig = () => {
+      fertig = true;
+      teile().forEach((t, i) => fallen(t, i * 90));
+      if (!rekord || schuesse < rekord) { rekord = schuesse; store.set('germania-vogel-rekord', String(rekord)); outR.textContent = rekord; }
+      mtext.textContent = `Nach ${schuesse} Schuss fällt der Rumpf. Die Germania ist wieder Königszug.`;
+      setTimeout(() => { meldung.classList.add('zeigen'); konfetti(); [523, 659, 784].forEach((f, i) => setTimeout(() => plopp(f, .25, false), i * 140)); }, 900);
+    };
+    const treffer = (t, p, sx, sy) => {
+      const hp = (+t.dataset.hp) - 1; t.dataset.hp = hp;
+      const dmg = (+t.dataset.max) - hp;
+      // Einschussloch im Teil
+      const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'loch');
+      const inv = t.querySelector('.wack');
+      g.innerHTML = `<circle cx="${p.x}" cy="${p.y}" r="13" fill="#e9c891" opacity=".9"/><circle cx="${p.x}" cy="${p.y}" r="8" fill="#2a1606"/>` + [0, 1, 2, 3, 4].map(k => { const a = k * 1.26 + Math.random(), l = 14 + Math.random() * 12; return `<line x1="${p.x}" y1="${p.y}" x2="${p.x + Math.cos(a) * l}" y2="${p.y + Math.sin(a) * l}" stroke="#2a1606" stroke-width="3" stroke-linecap="round"/>`; }).join('');
+      inv.appendChild(g);
+      inv.classList.remove('wackel'); void inv.getBBox(); inv.classList.add('wackel');
+      spaene(sx, sy, 7);
+      plopp(260, .08, true);
+      if (hp <= 0) {
+        if (t.dataset.teil === 'rumpf') return koenig();
+        fallen(t); info(sx, sy, 'Ab!');
+      } else {
+        t.style.transform = (sag[t.dataset.teil] || (() => ''))(dmg);
+        info(sx, sy, 'Treffer');
+      }
+    };
+    const schuss = (cx, cy) => {
       if (fertig) return;
       schuesse++;
       const r = stange.getBoundingClientRect();
-      const px = x ?? r.width / 2 + (Math.random() * 120 - 60), py = y ?? r.height * .35 + (Math.random() * 80 - 40);
-      const ring = document.createElement('i'); ring.className = 'treffer'; ring.style.left = px + 'px'; ring.style.top = py + 'px'; stange.appendChild(ring); setTimeout(() => ring.remove(), 600);
+      const ring = document.createElement('i'); ring.className = 'treffer'; ring.style.left = (cx - r.left) + 'px'; ring.style.top = (cy - r.top) + 'px'; stange.appendChild(ring); setTimeout(() => ring.remove(), 600);
       plopp(140, .14);
-      const rest = teile();
-      const naechstes = reihenfolge.find(n => rest.some(t => t.dataset.teil === n));
-      const ziel = rest.find(t => t.dataset.teil === naechstes);
-      const chance = naechstes === 'rumpf' ? .22 : .42;
-      if (ziel && Math.random() < chance) {
-        spaene(px, py, naechstes === 'rumpf' ? 18 : 9);
-        const dir = Math.random() < .5 ? -1 : 1;
-        ziel.style.transform = `translate(${dir * (60 + Math.random() * 90)}px, ${420 + Math.random() * 120}px) rotate(${dir * (120 + Math.random() * 200)}deg)`;
-        ziel.classList.add('fallen');
-        setTimeout(() => plopp(70, .2, false), 900);
-        if (naechstes === 'rumpf') {
-          fertig = true;
-          if (!rekord || schuesse < rekord) { rekord = schuesse; store.set('germania-vogel-rekord', String(rekord)); outR.textContent = rekord; }
-          mtext.textContent = `Nach ${schuesse} Schuss fällt der Rumpf. Die Germania ist wieder Königszug.`;
-          setTimeout(() => { meldung.classList.add('zeigen'); konfetti(); [523, 659, 784].forEach((f, i) => setTimeout(() => plopp(f, .25, false), i * 140)); }, 700);
-        }
-      } else if (ziel) { ziel.classList.remove('wackel'); void ziel.getBBox(); ziel.classList.add('wackel'); spaene(px, py, 3); }
+      const el = document.elementFromPoint(cx, cy);
+      const t = el && el.closest('.teil:not(.fallen)');
+      if (t) treffer(t, pt(cx, cy), cx - r.left, cy - r.top);
+      else info(cx - r.left, cy - r.top, 'Daneben');
       update();
     };
     const neu = () => {
       fertig = false; schuesse = 0; meldung.classList.remove('zeigen');
-      $$('.teil', svg).forEach(t => { t.style.transition = 'none'; t.style.transform = ''; t.classList.remove('fallen', 'wackel'); void t.getBBox(); t.style.transition = ''; });
+      $$('.teil', svg).forEach(t => { t.style.transition = 'none'; t.style.transform = ''; t.style.opacity = ''; t.classList.remove('fallen'); t.dataset.hp = t.dataset.max; t.querySelectorAll('.loch').forEach(l => l.remove()); void t.getBBox(); t.style.transition = ''; });
       update();
     };
-    stange.addEventListener('click', e => { if (e.target.closest('.koenig-meldung')) return; const r = stange.getBoundingClientRect(); schuss(e.clientX - r.left, e.clientY - r.top); });
-    $('[data-schuss]', sec).addEventListener('click', () => schuss());
+    $$('.teil', svg).forEach(t => t.dataset.max = t.dataset.hp);
+    stange.addEventListener('click', e => { if (e.target.closest('.koenig-meldung')) return; schuss(e.clientX, e.clientY); });
+    // Knopf: zufälliger Schuss auf den Vogel (mit Streuung)
+    $('[data-schuss]', sec).addEventListener('click', () => {
+      const rest = teile(); if (!rest.length) return;
+      const t = rest[Math.floor(Math.random() * rest.length)].getBoundingClientRect();
+      schuss(t.left + t.width * (.2 + Math.random() * .6) + (Math.random() * 80 - 40), t.top + t.height * (.2 + Math.random() * .6) + (Math.random() * 80 - 40));
+    });
     $$('[data-neu]', sec).forEach(b => b.addEventListener('click', e => { e.stopPropagation(); neu(); }));
     update();
   }
