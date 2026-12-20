@@ -1,9 +1,7 @@
 [build]
-  command = "python3 build.py"
+  command = "echo \"dist ist vorgebaut (python3 build.py)\""
   publish = "dist"
 
-[build.environment]
-  PYTHON_VERSION = "3.12"
 
 [[headers]]
   for = "/fonts/*"
