@@ -186,7 +186,8 @@ def blocks_html(blocks):
     return "\n".join(out)
 
 
-def page_hero(eyebrow, title, lead="", extra="", farbe="gruen"):
+def page_hero(eyebrow, title, lead="", extra="", farbe=None):
+    farbe = farbe or ("rot-weiss", "rot-gruen", "rot-blau")[len(eyebrow) % 3]
     return f"""<section class="page-hero mit-wimpel">{wimpel(farbe, "page-wimpel", sag=36, parallax="0.15", n=30, seed=len(eyebrow))}<div class="wrap grid">
   <div><p class="eyebrow rv">{e(eyebrow)}</p><h1 class="d1 rv dl1">{title}</h1></div>
   <div class="rv dl2">{f'<p class="lead">{e(lead)}</p>' if lead else ''}{extra}</div>
@@ -194,20 +195,20 @@ def page_hero(eyebrow, title, lead="", extra="", farbe="gruen"):
 
 
 # ---------------------------------------------------------------- Wimpelketten & Fähnchen
+# Nur drei Kombinationen: Rot-Weiß, Rot-Grün, Rot-Blau
 WIMPEL_FARBEN = {
-    "gruen": ("#1f5a3a", "#f4efe2"),
-    "rot": ("#c8452b", "#f4efe2"),
-    "blau": ("#2f5d8a", "#f4efe2"),
-    "bunt": ("#1f5a3a", "#f4efe2", "#c8452b", "#d4a535", "#2f5d8a", "#f4efe2"),
+    "rot-weiss": ("#c8452b", "#f4efe2"),
+    "rot-gruen": ("#c8452b", "#1f5a3a"),
+    "rot-blau": ("#c8452b", "#2f5d8a"),
 }
 
 
-def wimpel(farbe="gruen", cls="", sag=46, parallax=None, n=30, seed=1):
+def wimpel(farbe="rot-weiss", cls="", sag=46, parallax=None, n=30, seed=1):
     """Wimpelkette als SVG: durchhängende Schnur mit dreieckigen Wimpeln."""
     import math, random
     rnd = random.Random(seed)
     W, H = 1200, sag + 70
-    cols = WIMPEL_FARBEN.get(farbe, WIMPEL_FARBEN["gruen"])
+    cols = WIMPEL_FARBEN.get(farbe, WIMPEL_FARBEN["rot-weiss"])
     y0 = 8
     pts = lambda t: ((1 - t) ** 2 * 0 + 2 * (1 - t) * t * 600 + t * t * W, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * y0)
     flags = []
@@ -257,7 +258,7 @@ def koenige_banner():
 <g transform="translate(600 300)"><circle r="54" fill="url(#silber)" stroke="#7e7a70" stroke-width="3"/><path d="M-26 8l10 8 16-22 16 22 10-8-6 22h-40z" fill="#d4a535" stroke="#7a5a12" stroke-width="2"/><circle r="40" fill="none" stroke="#b9b4a6" stroke-width="2"/></g>
 <g transform="translate(600 92) scale(.78)" fill="#d4a535" stroke="#7a5a12" stroke-width="3" stroke-linejoin="round"><path d="M-90 40 L-100 -40 L-50 0 L0 -70 L50 0 L100 -40 L90 40Z"/><rect x="-92" y="40" width="184" height="22" rx="4"/><circle cy="-74" r="9" fill="#c8452b"/><circle cx="-100" cy="-44" r="7" fill="#c8452b"/><circle cx="100" cy="-44" r="7" fill="#c8452b"/></g>
 </svg>"""
-    return f'<div class="wrap banner koenig-banner rv">{svg}{wimpel("gruen", "im-banner", sag=30, n=26, seed=5)}</div>'
+    return f'<div class="wrap banner koenig-banner rv">{svg}{wimpel("rot-weiss", "im-banner", sag=30, n=26, seed=5)}</div>'
 
 
 # ====================================================================== Seiten
@@ -317,7 +318,7 @@ def build_home():
 <section class="hero">
   <div class="hero-layers"><div class="hero-par" data-parallax="0.22" style="position:absolute;inset:0">{''.join(arts)}</div><div class="schwalben" aria-hidden="true">{swallow*3}</div><div class="gluehwuermchen" aria-hidden="true">{gluehen}</div></div>
   {front_html}
-  {wimpel("gruen", "hero-wimpel", sag=40, parallax="0.12", n=32, seed=2)}
+  {wimpel("rot-gruen", "hero-wimpel", sag=40, parallax="0.12", n=32, seed=2)}
   <div class="hero-card">{''.join(cards)}</div>
   <div class="hero-dots">{dots}</div>
 </section>
@@ -347,7 +348,7 @@ def build_home():
 </section>
 
 <section class="sec mit-wimpel" id="vogelschuss">
-  {wimpel("rot", "", sag=40, parallax="0.08", n=30, seed=6)}
+  {wimpel("rot-weiss", "", sag=40, parallax="0.08", n=30, seed=6)}
   <div class="wrap vogelschuss">
     <div>
       <p class="eyebrow rv">Mitmachen</p>
@@ -374,7 +375,7 @@ def build_home():
 </section>
 
 <section class="sec mit-wimpel">
-  {wimpel("bunt", "", sag=34, parallax="0.06", n=34, seed=4)}
+  {wimpel("rot-blau", "", sag=34, parallax="0.06", n=34, seed=4)}
   <div class="wrap">
     <div class="split"><div><p class="eyebrow rv">Ressorts</p><h2 class="d2 rv">Wähl deinen<br>eigenen Weg</h2></div><p class="rv dl1" style="align-self:end">Reisen, Könige, Lieder und Leberkäse. Dazu ein Wörterbuch für alles, was man in Hemmerden so sagt – und ein Wordle für die Wartezeit am Wachlokal.</p></div>
     <div class="ressorts">{ressorts}</div>
