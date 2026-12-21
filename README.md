@@ -23,14 +23,17 @@ Alles steuert `intern/inhalte.json`:
   YouTube-Videos am besten auf *nicht gelistet* stellen. Alternativ MP4 nach `intern/videos/` legen und `"datei": "/intern/videos/name.mp4"` angeben (max. ca. 90 MB, GitHub-Grenze).
 - **Dokument:** Datei nach `intern/dokumente/`, dann in `dokumente` eintragen (`titel`, `kategorie`, `datei`).
 
-## Passwort
+## Logins & Beiträge
 
-Netlify → Project configuration → Environment variables:
+Jedes Mitglied hat einen eigenen Benutzernamen und ein eigenes Passwort. Die Daten liegen in Netlify Blobs (Store `mitglieder`), Passwörter nur als scrypt-Hash.
 
-- `MITGLIEDER_PASSWORT` – das Passwort (mehrere durch Komma möglich)
-- `SESSION_SECRET` – zufällige Zeichenkette
+- **Schreibstube** unter `/intern/verwaltung/` (Rolle Admin oder Spieß):
+  - Admin: Mitglieder anlegen (Startpasswort wird einmalig angezeigt), Rolle ändern, neues Startpasswort, sperren, löschen.
+  - Spieß und Admin: Beiträge, Strafen, Zahlungen und Gutschriften buchen, auch als Sammelbuchung für alle.
+- **Mitglied:** sieht unter „Beiträge“ seinen echten Kontostand, unter „Mein Konto“ ändert es sein Passwort (beim ersten Login Pflicht-Hinweis).
+- Kontostand = Beiträge + Strafen − Zahlungen − Gutschriften.
 
-Nach einer Änderung einmal neu deployen. Wer das Passwort ändert, meldet automatisch alle aus.
+Umgebungsvariablen in Netlify: `SESSION_SECRET` (zufällig, nicht ändern – sonst sind alle abgemeldet).
 
 ## Lokal bauen
 
