@@ -138,7 +138,7 @@ def page(path, title, body, desc="Jägerzug Germania 1874 – der letzte Jägerz
     </div>
     <div class="ctrl-row small">
       <a class="round" href="/mitglieder/" aria-label="Mitgliederbereich" title="Mitgliederbereich">{ICONS['schloss']}</a>
-      <div class="round" title="Ton"><button type="button" data-ton aria-pressed="false" aria-label="Ton an oder aus"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button></div>
+      <div class="round" title="Ton"><button type="button" data-ton aria-pressed="false" aria-label="Ton an oder aus"><svg class="lautsprecher" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><g class="an"><path class="welle" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="welle welle2" d="M18.3 6.6a7.6 7.6 0 0 1 0 10.8"/></g><g class="aus"><path d="M15.5 9.2a4 4 0 0 1 0 5.6" opacity=".45"/><path d="M3 3l18 18" stroke="var(--paper,#f2e6c9)" stroke-width="4.5"/><path d="M3 3l18 18"/></g></svg></button></div>
       <div class="round" title="Einstellungen"><button type="button" data-set-open aria-expanded="false" aria-controls="set-panel" aria-label="Einstellungen">{ICONS['regler']}</button></div>
     </div>
     <div class="set-panel" id="set-panel">

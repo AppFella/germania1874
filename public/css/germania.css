@@ -696,7 +696,7 @@ p{margin:0 0 1.1em}
 .story-img img,.tile img,.irr img,.lied-img img,.photo img{object-position:50% 22%}
 .koenig .bogen img{object-position:50% 15%}
 .d2{padding-top:.1em}
-.vogel-svg .splitter{transform-box:view-box;transition:transform 1.4s cubic-bezier(.55,0,.85,.35),opacity 1.2s .3s}
+.vogel-svg .splitter{transform-box:view-box;transition:none}
 
 /* Konto & Verwaltung */
 .form select{font:400 1.05rem var(--reading);padding:.9em 1em;border-radius:8px;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);width:100%}
@@ -736,3 +736,13 @@ p{margin:0 0 1.1em}
 .mini{all:unset;cursor:pointer;color:var(--ink-soft);padding:0 .3rem}
 .mini:hover{color:var(--accent)}
 @media (max-width:760px){.konto-grid{grid-template-columns:1fr}.konto-tab{font-size:.8rem}}
+
+/* Ton-Knopf: Lautsprecher */
+.lautsprecher{width:20px;height:20px;display:block}
+.lautsprecher .an{display:none}
+[aria-pressed="true"] .lautsprecher .an{display:inline}
+[aria-pressed="true"] .lautsprecher .aus{display:none}
+[aria-pressed="true"] .lautsprecher .welle{animation:welle 1.6s ease-in-out infinite}
+[aria-pressed="true"] .lautsprecher .welle2{animation-delay:-.4s}
+@keyframes welle{0%,100%{opacity:1}50%{opacity:.35}}
+.no-motion .lautsprecher .welle{animation:none}

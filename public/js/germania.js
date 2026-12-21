@@ -286,10 +286,11 @@
 
   /* Kleiner Klang per WebAudio */
   let ctx;
+  const ac = () => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) {} return ctx; };
   const plopp = (freq = 180, dur = .12, noise = true) => {
     if (!window.__germaniaTon) return;
     try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      ac();
       const g = ctx.createGain(); g.connect(ctx.destination);
       g.gain.setValueAtTime(.35, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + dur);
       if (noise) {
@@ -298,6 +299,17 @@
         const s = ctx.createBufferSource(); s.buffer = b; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq * 8; s.connect(f); f.connect(g); s.start();
       } else { const o = ctx.createOscillator(); o.frequency.value = freq; o.type = 'triangle'; o.connect(g); o.start(); o.stop(ctx.currentTime + dur); }
     } catch (e) {}
+  };
+  /* Spielgeräusche: Schuss, Splitter – spielen bei jedem Klick im Spiel */
+  const SFX = { schuss: ['/audio/sfx/schuss1.mp3', '/audio/sfx/schuss2.mp3'], splitter: ['/audio/sfx/splitter1.mp3', '/audio/sfx/splitter2.mp3'] };
+  const puffer = {};
+  const ladeSfx = () => { if (!ac()) return; Object.values(SFX).flat().forEach(u => { if (puffer[u]) return; puffer[u] = 'laedt'; fetch(u).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(buf => { puffer[u] = buf; }).catch(() => { delete puffer[u]; }); }); };
+  const sfx = (art, vol = .8, verz = 0) => {
+    const liste = SFX[art]; if (!liste || !ac()) return;
+    const u = liste[Math.floor(Math.random() * liste.length)], buf = puffer[u];
+    if (!buf || buf === 'laedt') { const a = new Audio(u); a.volume = vol; setTimeout(() => a.play().catch(() => {}), verz * 1000); return; }
+    const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = .92 + Math.random() * .16;
+    const g = ctx.createGain(); g.gain.value = vol; s.connect(g); g.connect(ctx.destination); s.start(ctx.currentTime + verz);
   };
 
   /* Vogelschuss – Treffer zählen dort, wo man hinzielt */
@@ -318,23 +330,52 @@
     const info = (x, y, t) => { const e = document.createElement('span'); e.className = 'schuss-info'; e.textContent = t; e.style.left = x + 'px'; e.style.top = y + 'px'; stange.appendChild(e); setTimeout(() => e.remove(), 900); };
     const konfetti = () => { const cols = ['#1f5a3a', '#c8452b', '#d4a535', '#f2e6c9']; for (let i = 0; i < 70; i++) { const k = document.createElement('i'); k.className = 'konfetti'; k.style.left = (40 + Math.random() * 20) + '%'; k.style.top = '30%'; k.style.background = cols[i % 4]; k.style.setProperty('--dx', (Math.random() * 600 - 300) + 'px'); k.style.setProperty('--dy', (Math.random() * 500 + 100) + 'px'); k.style.setProperty('--rot', (Math.random() * 1080) + 'deg'); k.style.animationDelay = (Math.random() * .3) + 's'; stange.appendChild(k); setTimeout(() => k.remove(), 2800); } };
     const sag = { 'fluegel-l': d => `rotate(${-d * 5}deg)`, 'fluegel-r': d => `rotate(${d * 5}deg)`, 'kopf': d => `rotate(${d * 6}deg)`, 'krone': d => `rotate(${-d * 9}deg) translate(${d * 6}px,0)`, 'schwanz': d => `rotate(${d * 5}deg)`, 'rumpf': d => `rotate(${(d % 2 ? 1 : -1) * Math.min(d, 6) * .8}deg)` };
+    /* Flugbahn mit Schwerkraft – schnell, ohne Ausblenden */
+    const flug = (el, o) => {
+      let x = 0, y = 0, r = 0, vx = o.vx, vy = o.vy, vr = o.vr, last = performance.now();
+      const g = o.g || 3200, ende = o.ende || 1800, extra = o.extra || '';
+      el.style.transition = 'none';
+      const id = el.__flug = (el.__flug || 0) + 1;
+      const step = now => {
+        if (el.__flug !== id) return;
+        const dt = Math.min(.05, (now - last) / 1000); last = now;
+        vy += g * dt; x += vx * dt; y += vy * dt; r += vr * dt;
+        el.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) ${extra}`;
+        if (y < ende && el.isConnected) requestAnimationFrame(step); else o.fertig && o.fertig();
+      };
+      requestAnimationFrame(step);
+    };
     const fallen = (t, delay = 0) => {
       if (t.classList.contains('fallen')) return;
       t.classList.add('fallen');
       const dir = Math.random() < .5 ? -1 : 1;
       setTimeout(() => {
-        t.style.transition = 'transform 1.3s cubic-bezier(.55,0,.85,.35), opacity 1.3s .2s';
-        t.style.transform = `translate(${dir * (90 + Math.random() * 160)}px, ${1500}px) rotate(${dir * (140 + Math.random() * 260)}deg)`;
-        t.style.opacity = 0;
-        setTimeout(() => plopp(70, .2, false), 900);
+        const vorher = t.style.transform || '';
+        flug(t, { vx: dir * (120 + Math.random() * 260), vy: -(250 + Math.random() * 350), vr: dir * (260 + Math.random() * 420), g: 3000, ende: 1900, extra: vorher });
       }, delay);
+    };
+    /* Preußischer Präsentiermarsch, ca. 17 Sekunden */
+    let marschAudio = null, ambienteWar = false;
+    const marschStopp = () => {
+      if (!marschAudio) return;
+      const m = marschAudio; marschAudio = null;
+      const t = setInterval(() => { m.volume = Math.max(0, m.volume - .08); if (m.volume <= 0) { clearInterval(t); m.pause(); } }, 40);
+      if (ambienteWar && audio) audio.play().catch(() => {});
+      ambienteWar = false;
+    };
+    const marsch = () => {
+      marschStopp();
+      const m = new Audio('/audio/praesentiermarsch.mp3'); m.volume = .85;
+      ambienteWar = !!(audio && !audio.paused); if (ambienteWar) audio.pause();
+      m.addEventListener('ended', () => { if (marschAudio === m) { marschAudio = null; if (ambienteWar && audio) audio.play().catch(() => {}); ambienteWar = false; } });
+      marschAudio = m; m.play().catch(() => {});
     };
     const koenig = () => {
       fertig = true;
       teile().forEach((t, i) => fallen(t, i * 90));
       if (!rekord || schuesse < rekord) { rekord = schuesse; store.set('germania-vogel-rekord', String(rekord)); outR.textContent = rekord; }
       mtext.textContent = `Nach ${schuesse} Schuss fällt der Rumpf. Lang lebe der König!`;
-      setTimeout(() => { meldung.classList.add('zeigen'); konfetti(); [523, 659, 784].forEach((f, i) => setTimeout(() => plopp(f, .25, false), i * 140)); }, 900);
+      setTimeout(() => { meldung.classList.add('zeigen'); konfetti(); marsch(); }, 900);
     };
     /* Absplittern: Der Teil zwischen Einschuss und Außenkante bricht ab */
     const ANKER = { kopf: [530, 382], 'fluegel-l': [350, 500], 'fluegel-r': [674, 500], schwanz: [512, 752], rumpf: [511, 575] };
@@ -370,11 +411,12 @@
       const inner = wrap.cloneNode(true); inner.setAttribute('clip-path', `url(#${id}s)`); span.appendChild(inner);
       wrap.setAttribute('clip-path', `url(#${id}r)`);
       inv.appendChild(span);
-      const dir = (P.x > O[0] ? 1 : -1);
       span.style.transformOrigin = `${P.x}px ${P.y}px`;
-      requestAnimationFrame(() => requestAnimationFrame(() => { span.style.transform = `translate(${dir * (40 + Math.random() * 120)}px, ${900 + Math.random() * 300}px) rotate(${dir * (90 + Math.random() * 240)}deg)`; span.style.opacity = 0; }));
-      setTimeout(() => { span.remove(); }, 1600);
-      plopp(90, .16, true);
+      // weg vom Anker, nach außen – mit Wucht
+      let ux = P.x - O[0], uy = P.y - O[1]; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+      const v = 1100 + Math.random() * 900;
+      flug(span, { vx: ux * v + (Math.random() - .5) * 300, vy: uy * v * .6 - (380 + Math.random() * 420), vr: (Math.random() < .5 ? -1 : 1) * (700 + Math.random() * 900), g: 3400, ende: 2200, fertig: () => span.remove() });
+      sfx('splitter', .9, .04);
     };
     const treffer = (t, p, sx, sy, scr) => {
       const hp = (+t.dataset.hp) - 1; t.dataset.hp = hp;
@@ -386,11 +428,10 @@
       inv.appendChild(g);
       inv.classList.remove('wackel'); void inv.getBBox(); inv.classList.add('wackel');
       spaene(sx, sy, 7);
-      plopp(260, .08, true);
       if (hp > 0 && Math.random() < .22 + dmg * .12) splitter(t, scr);
       if (hp <= 0) {
         if (t.dataset.teil === 'rumpf') return koenig();
-        fallen(t); info(sx, sy, 'Ab!');
+        fallen(t); info(sx, sy, 'Ab!'); sfx('splitter', 1, .03);
       } else {
         t.style.transform = (sag[t.dataset.teil] || (() => ''))(dmg);
         info(sx, sy, 'Treffer');
@@ -401,7 +442,7 @@
       schuesse++;
       const r = stange.getBoundingClientRect();
       const ring = document.createElement('i'); ring.className = 'treffer'; ring.style.left = (cx - r.left) + 'px'; ring.style.top = (cy - r.top) + 'px'; stange.appendChild(ring); setTimeout(() => ring.remove(), 600);
-      plopp(140, .14);
+      sfx('schuss', .75);
       const el = document.elementFromPoint(cx, cy);
       const t = el && el.closest('.teil:not(.fallen)');
       if (t) treffer(t, pt(cx, cy), cx - r.left, cy - r.top, [cx, cy]);
@@ -409,11 +450,13 @@
       update();
     };
     const neu = () => {
+      marschStopp();
       fertig = false; schuesse = 0; meldung.classList.remove('zeigen');
-      $$('.teil', svg).forEach(t => { t.style.transition = 'none'; t.style.transform = ''; t.style.opacity = ''; t.classList.remove('fallen'); t.dataset.hp = t.dataset.max; t.querySelectorAll('.loch,.splitter').forEach(l => l.remove()); t.querySelectorAll('[clip-path]').forEach(g => g.removeAttribute('clip-path')); void t.getBBox(); t.style.transition = ''; });
+      $$('.teil', svg).forEach(t => { t.__flug = (t.__flug || 0) + 1; t.style.transition = 'none'; t.style.transform = ''; t.style.opacity = ''; t.classList.remove('fallen'); t.dataset.hp = t.dataset.max; t.querySelectorAll('.loch,.splitter').forEach(l => l.remove()); t.querySelectorAll('[clip-path]').forEach(g => g.removeAttribute('clip-path')); void t.getBBox(); t.style.transition = ''; });
       update();
     };
     $$('.teil', svg).forEach(t => t.dataset.max = t.dataset.hp);
+    ['pointerdown', 'focusin'].forEach(ev => sec.addEventListener(ev, ladeSfx, { once: true }));
     stange.addEventListener('click', e => { if (e.target.closest('.koenig-meldung')) return; schuss(e.clientX, e.clientY); });
     // Knopf: zufälliger Schuss auf den Vogel (mit Streuung)
     $('[data-schuss]', sec).addEventListener('click', () => {
