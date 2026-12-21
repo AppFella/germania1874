@@ -53,9 +53,16 @@ def _vogel_svg():
     src = (ROOT / "assets" / "vogel-gpt-image-2.svg").read_text(encoding="utf-8")
     inner = src[src.index("<defs"):src.rindex("</svg>")] if "<defs" in src else src[src.index(">", src.index("<svg")) + 1:src.rindex("</svg>")]
     inner = re.sub(r"<title>.*?</title>|<desc>.*?</desc>", "", inner, flags=re.S)
-    hp = {"krone": 2, "kopf": 3, "fluegel-l": 4, "fluegel-r": 4, "schwanz": 3, "rumpf": 8}
+    # Krone sitzt fest auf dem Kopf: in die Kopf-Gruppe verschieben
+    m = re.search(r'<g id="krone"[^>]*>.*?</g>', inner, flags=re.S)
+    if m:
+        krone = m.group(0).replace('<g id="krone"', '<g class="krone"')
+        inner = inner.replace(m.group(0), "")
+        k = re.search(r'<g id="kopf"[^>]*>.*?</g>', inner, flags=re.S)
+        inner = inner[:k.end() - 4] + krone.replace("</g>", "</gk>") + inner[k.end() - 4:]
+    hp = {"kopf": 3, "fluegel-l": 4, "fluegel-r": 4, "schwanz": 3, "rumpf": 8}
     origin = {"krone": "511px 132px", "kopf": "530px 382px", "fluegel-l": "350px 500px", "fluegel-r": "674px 500px", "schwanz": "512px 752px", "rumpf": "511px 575px"}
-    inner = inner.replace("</g>", "</g></g></g>")
+    inner = inner.replace("</g>", "</g></g></g>").replace("</gk>", "</g>")
     inner = re.sub(r'<g id="([a-z-]+)"', lambda m: f'<g class="teil" data-teil="{m.group(1)}" data-hp="{hp.get(m.group(1), 3)}" style="transform-origin:{origin.get(m.group(1), "center")}"><g class="wack"><g', inner)
     inner = inner.replace('id="wood-grad"', 'id="v-wood"').replace("url(#wood-grad)", "url(#v-wood)")
     for g in ("green", "white", "gold"):
@@ -187,7 +194,7 @@ def blocks_html(blocks):
 
 
 def page_hero(eyebrow, title, lead="", extra="", farbe=None):
-    farbe = farbe or ("rot-weiss", "rot-gruen", "rot-blau")[len(eyebrow) % 3]
+    farbe = farbe or ("rot-weiss", "blau-weiss", "gruen-weiss")[len(eyebrow) % 3]
     return f"""<section class="page-hero mit-wimpel">{wimpel(farbe, "page-wimpel", sag=36, parallax="0.15", n=30, seed=len(eyebrow))}<div class="wrap grid">
   <div><p class="eyebrow rv">{e(eyebrow)}</p><h1 class="d1 rv dl1">{title}</h1></div>
   <div class="rv dl2">{f'<p class="lead">{e(lead)}</p>' if lead else ''}{extra}</div>
@@ -195,11 +202,11 @@ def page_hero(eyebrow, title, lead="", extra="", farbe=None):
 
 
 # ---------------------------------------------------------------- Wimpelketten & Fähnchen
-# Nur drei Kombinationen: Rot-Weiß, Rot-Grün, Rot-Blau
+# Immer mit Weiß: Rot-Weiß, Blau-Weiß, Grün-Weiß
 WIMPEL_FARBEN = {
     "rot-weiss": ("#c8452b", "#f4efe2"),
-    "rot-gruen": ("#c8452b", "#1f5a3a"),
-    "rot-blau": ("#c8452b", "#2f5d8a"),
+    "blau-weiss": ("#2f5d8a", "#f4efe2"),
+    "gruen-weiss": ("#1f5a3a", "#f4efe2"),
 }
 
 
@@ -318,7 +325,7 @@ def build_home():
 <section class="hero">
   <div class="hero-layers"><div class="hero-par" data-parallax="0.22" style="position:absolute;inset:0">{''.join(arts)}</div><div class="schwalben" aria-hidden="true">{swallow*3}</div><div class="gluehwuermchen" aria-hidden="true">{gluehen}</div></div>
   {front_html}
-  {wimpel("rot-gruen", "hero-wimpel", sag=40, parallax="0.12", n=32, seed=2)}
+  {wimpel("gruen-weiss", "hero-wimpel", sag=40, parallax="0.12", n=32, seed=2)}
   <div class="hero-card">{''.join(cards)}</div>
   <div class="hero-dots">{dots}</div>
 </section>
@@ -353,15 +360,15 @@ def build_home():
     <div>
       <p class="eyebrow rv">Mitmachen</p>
       <h2 class="d2 rv">Hol den<br>Vogel runter<span class="dot">!</span></h2>
-      <p class="rv">Wer den Vogel von der Stange holt, macht die Germania zum Königszug. Zuletzt geschafft hat das Rolf Peters – 2013, mit einem gezielten Schuss. Jetzt bist du dran: Tippe auf den Vogel. Erst die Krone, dann Kopf, Flügel und Schwanz – wer den Rumpf holt, ist König.</p>
-      <div class="zaehler rv"><div><b data-schuesse>0</b><span>Schuss</span></div><div><b data-teile>6</b><span>Teile übrig</span></div><div><b data-rekord>–</b><span>Dein Rekord</span></div></div>
+      <p class="rv">Wer den Vogel von der Stange holt, macht die Germania zum Königszug. Zuletzt geschafft hat das Rolf Peters – 2013, mit einem gezielten Schuss. Jetzt bist du dran: Ziel auf den Vogel und schieß ihn Stück für Stück von der Stange. Kopf, Flügel und Schwanz halten ein paar Treffer aus, manchmal splittert vorher schon etwas ab – wer den Rumpf holt, ist König.</p>
+      <div class="zaehler rv"><div><b data-schuesse>0</b><span>Schuss</span></div><div><b data-teile>5</b><span>Teile übrig</span></div><div><b data-rekord>–</b><span>Dein Rekord</span></div></div>
       <div class="schuss-ui rv"><button class="btn" type="button" data-schuss>Schießen {ARR}</button><button class="btn ghost" type="button" data-neu>Neuer Vogel</button></div>
     </div>
     <div class="stange rv dl1" data-stange>
       <div class="stange-bg" aria-hidden="true">{STANGE_BG}</div>
       {_vogel_svg()}
       {faehnchen(4, "am-boden links", seed=11)}{faehnchen(4, "am-boden rechts", seed=12)}
-      <div class="koenig-meldung" role="status"><svg viewBox="0 0 48 30" aria-hidden="true"><path fill="currentColor" d="M2 8l10 9 12-15 12 15 10-9-4 20H6z"/></svg><p class="eyebrow" style="margin:0 0 .4rem">Neuer Regimentskönig</p><h3 class="d3" style="margin-bottom:.6rem">Du bist König<span class="dot">!</span></h3><p class="small" data-meldung></p><button class="btn" type="button" data-neu style="margin-top:.6rem">Nochmal</button></div>
+      <div class="koenig-meldung" role="status"><svg viewBox="0 0 48 30" aria-hidden="true"><path fill="currentColor" d="M2 8l10 9 12-15 12 15 10-9-4 20H6z"/></svg><p class="eyebrow" style="margin:0 0 .4rem">Der Vogel ist gefallen</p><h3 class="d3" style="margin-bottom:.6rem">Du bist König<span class="dot">!</span></h3><p class="small" data-meldung></p><button class="btn" type="button" data-neu style="margin-top:.6rem">Nochmal</button></div>
     </div>
   </div>
 </section>
@@ -375,7 +382,7 @@ def build_home():
 </section>
 
 <section class="sec mit-wimpel">
-  {wimpel("rot-blau", "", sag=34, parallax="0.06", n=34, seed=4)}
+  {wimpel("blau-weiss", "", sag=34, parallax="0.06", n=34, seed=4)}
   <div class="wrap">
     <div class="split"><div><p class="eyebrow rv">Ressorts</p><h2 class="d2 rv">Wähl deinen<br>eigenen Weg</h2></div><p class="rv dl1" style="align-self:end">Reisen, Könige, Lieder und Leberkäse. Dazu ein Wörterbuch für alles, was man in Hemmerden so sagt – und ein Wordle für die Wartezeit am Wachlokal.</p></div>
     <div class="ressorts">{ressorts}</div>
@@ -606,9 +613,11 @@ def build_mitglieder():
   <div class="gate-form">
     <p class="eyebrow">Mitgliederbereich</p>
     <h1 class="d1">Nur für<br>Germanen<span class="dot">.</span></h1>
-    <p class="lead" style="margin-top:1rem">Videos, interne Infos und Dokumente zum Herunterladen. Das Passwort gibt’s beim Hauptmann – oder im Wachlokal.</p>
+    <p class="lead" style="margin-top:1rem">Videos, interne Infos und Dokumente zum Herunterladen. Jeder Germane hat seinen eigenen Zugang. Benutzername und Startpasswort gibt’s beim Admin.</p>
     <form method="POST" action="/api/login" id="login">
       <input type="hidden" name="next" value="/intern/">
+      <label class="sr" for="bn">Benutzername</label>
+      <input id="bn" type="text" name="benutzer" placeholder="Benutzername" autocomplete="username" autocapitalize="none" spellcheck="false" required>
       <label class="sr" for="pw">Passwort</label>
       <input id="pw" type="password" name="passwort" placeholder="Passwort" autocomplete="current-password" required>
       <button class="btn" type="submit">Einloggen {ARR}</button>
@@ -617,28 +626,59 @@ def build_mitglieder():
   </div>
 </section>"""
     js = """<script>
-(function(){var p=new URLSearchParams(location.search);if(p.get('fehler'))document.getElementById('err').textContent='Das Passwort stimmt leider nicht.';if(p.get('next'))document.querySelector('[name=next]').value=p.get('next');if(p.get('abgemeldet'))document.getElementById('err').textContent='Du bist abgemeldet.';})();
+(function(){var p=new URLSearchParams(location.search);if(p.get('fehler'))document.getElementById('err').textContent='Benutzername oder Passwort stimmen nicht.';if(p.get('next'))document.querySelector('[name=next]').value=p.get('next');if(p.get('abgemeldet'))document.getElementById('err').textContent='Du bist abgemeldet.';})();
 </script>"""
     page("/mitglieder/", "Mitgliederbereich · Germania 1874", body, extra_js=js, noindex=True)
 
     body = f"""<section class="page-hero"><div class="wrap">
   <p class="eyebrow">Mitgliederbereich · intern</p>
   <h1 class="d1">Im Wachlokal<span class="dot">.</span></h1>
-  <div class="byline"><span>Nur für Mitglieder</span><span><a href="/api/logout">Abmelden</a></span></div>
+  <div class="byline"><span data-hallo>Nur für Mitglieder</span><span data-verwaltung hidden><a href="/intern/verwaltung/">Verwaltung</a></span><span><a href="/api/logout">Abmelden</a></span></div>
+  <div class="info pw-hinweis" data-pw-hinweis hidden><p class="when">Erster Login</p><h3>Bitte eigenes Passwort setzen</h3><p>Du bist noch mit dem Startpasswort unterwegs. Unter „Mein Konto“ kannst du es in einer Minute ändern.</p></div>
   <div class="dash-tabs" role="tablist">
     <button role="tab" aria-selected="true" aria-controls="p-termine" id="t-termine">Termine</button>
     <button role="tab" aria-selected="false" aria-controls="p-videos" id="t-videos">Videos</button>
     <button role="tab" aria-selected="false" aria-controls="p-beitraege" id="t-beitraege">Beiträge</button>
     <button role="tab" aria-selected="false" aria-controls="p-dokumente" id="t-dokumente">Dokumente</button>
     <button role="tab" aria-selected="false" aria-controls="p-infos" id="t-infos">Infos</button>
+    <button role="tab" aria-selected="false" aria-controls="p-konto" id="t-konto">Mein Konto</button>
   </div>
   <div class="dash-panel" id="p-termine" role="tabpanel" aria-labelledby="t-termine"><p class="lead" style="max-width:640px">Hier gibt es alle Termine der Germania in einer übersichtlichen Form.</p><div class="termine" id="termine"></div></div>
   <div class="dash-panel" id="p-videos" role="tabpanel" aria-labelledby="t-videos" hidden><p class="lead" style="max-width:640px">Das große Germania Video-Archiv. Schwelgt in Erinnerungen an vergangene Feste, Reisen und Unternehmungen.</p><div class="vids" id="videos"></div></div>
   <div class="dash-panel" id="p-beitraege" role="tabpanel" aria-labelledby="t-beitraege" hidden><div class="spiess" id="beitraege"><p class="lead" data-btext></p><h2 class="d2" style="margin:2rem 0 1.4rem">Du schuldest<br>dem Spieß …</h2><button class="btn" type="button" data-rechnen>Jetzt berechnen →</button><div class="ladebalken" hidden><i></i></div><p class="small" data-lauf hidden>Berechnung läuft …</p><p class="spiess-ergebnis" data-ergebnis hidden></p></div></div>
   <div class="dash-panel" id="p-dokumente" role="tabpanel" aria-labelledby="t-dokumente" hidden><p class="lead" style="max-width:640px">Ob Dienstpläne, Protokolle, Flyer oder Festschriften – hier bekommt der Germane alles, was er braucht.</p><div class="filter" id="doc-filter"></div><ul class="docs" id="dokumente"></ul></div>
   <div class="dash-panel" id="p-infos" role="tabpanel" aria-labelledby="t-infos" hidden><div class="infos" id="infos"></div></div>
+  <div class="dash-panel" id="p-konto" role="tabpanel" aria-labelledby="t-konto" hidden>
+    <div class="konto-grid">
+      <div><p class="eyebrow">Angemeldet als</p><h2 class="d3" data-konto-name>–</h2><p class="small" data-konto-info></p></div>
+      <form class="form pw-form" id="pw-form"><label class="full">Bisheriges Passwort<input type="password" name="alt" autocomplete="current-password" required></label><label class="full">Neues Passwort (mind. 8 Zeichen)<input type="password" name="neu" autocomplete="new-password" minlength="8" required></label><label class="full">Neues Passwort wiederholen<input type="password" name="neu2" autocomplete="new-password" minlength="8" required></label><div class="full"><button class="btn" type="submit">Passwort ändern →</button><p class="small" data-pw-msg role="status"></p></div></form>
+    </div>
+  </div>
 </div></section>"""
     page("/intern/", "Intern · Germania 1874", body, extra_js=f'<script src="/intern/intern.js?v={VERSION}" defer></script>', noindex=True)
+
+
+def build_verwaltung():
+    body = """<section class="page-hero"><div class="wrap">
+  <p class="eyebrow">Mitgliederbereich · Verwaltung</p>
+  <h1 class="d1">Schreibstube<span class="dot">.</span></h1>
+  <div class="byline"><span data-hallo>…</span><span><a href="/intern/">Zurück zum Wachlokal</a></span><span><a href="/api/logout">Abmelden</a></span></div>
+  <div class="verw-kopf">
+    <div class="verw-summe"><span>Offen gesamt</span><b data-summe>–</b></div>
+    <div class="verw-summe"><span>Mitglieder</span><b data-anzahl>–</b></div>
+  </div>
+  <div class="verw-aktionen">
+    <details class="verw-box" data-nur-admin><summary>Neues Mitglied anlegen</summary>
+      <form class="form" id="f-neu"><label>Vor- und Nachname<input name="name" required></label><label>Benutzername<input name="benutzer" placeholder="z. B. hans.mueller" required autocapitalize="none" spellcheck="false"></label><label>Rolle<select name="rolle"><option value="mitglied">Mitglied</option><option value="spiess">Spieß (darf buchen)</option><option value="admin">Admin (darf alles)</option></select></label><div class="full"><button class="btn" type="submit">Anlegen →</button></div></form>
+    </details>
+    <details class="verw-box"><summary>Sammelbuchung für alle aktiven Mitglieder</summary>
+      <form class="form" id="f-alle"><label>Art<select name="art"><option value="beitrag">Beitrag</option><option value="strafe">Strafe</option><option value="gutschrift">Gutschrift</option></select></label><label>Betrag in €<input name="betrag" inputmode="decimal" required placeholder="z. B. 60"></label><label>Datum<input type="date" name="datum"></label><label>Text<input name="text" placeholder="z. B. Jahresbeitrag 2027"></label><div class="full"><button class="btn" type="submit">Für alle buchen →</button></div></form>
+    </details>
+  </div>
+  <p class="verw-msg" role="status" data-msg></p>
+  <div class="verw-liste" id="liste"><p class="small">Lade Mitglieder …</p></div>
+</div></section>"""
+    page("/intern/verwaltung/", "Verwaltung · Germania 1874", body, extra_js=f'<script src="/intern/verwaltung.js?v={VERSION}" defer></script>', noindex=True)
 
 
 def copy_tree(src, dst):
@@ -658,7 +698,7 @@ if __name__ == "__main__":
     DIST.mkdir()
     copy_tree(PUB, DIST)
     copy_tree(ROOT / "intern", DIST / "intern")
-    for f in (build_home, build_aktuelles, build_historie, build_koenige, build_reisen, build_essen, build_lieder, build_wordle, build_woerterbuch, build_kontakt, build_mitglieder):
+    for f in (build_home, build_aktuelles, build_historie, build_koenige, build_reisen, build_essen, build_lieder, build_wordle, build_woerterbuch, build_kontakt, build_mitglieder, build_verwaltung):
         f()
     (DIST / "robots.txt").write_text("User-agent: *\nDisallow: /intern/\nDisallow: /mitglieder/\n", encoding="utf-8")
     n = sum(1 for _ in DIST.rglob("index.html"))

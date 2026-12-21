@@ -11,6 +11,8 @@
 
   const ytId = u => (u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
   const vimeoId = u => (u.match(/vimeo\.com\/(?:video\/)?(\d+)/) || [])[1];
+  const euro = n => Number(n).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+  const ART = { beitrag: 'Beitrag', strafe: 'Strafe', zahlung: 'Zahlung', gutschrift: 'Gutschrift' };
   const fmtDat = d => new Date(d).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' });
   const fmtZeit = d => new Date(d).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
@@ -51,13 +53,19 @@
       };
       $('#termine').innerHTML = (kommend.length ? '<p class="termin-kopf">Bevorstehend</p>' + kommend.map(tHtml).join('') : '<p class="empty">Gerade stehen keine neuen Termine an. Der nächste kommt bestimmt.</p>') + (vorbei.length ? '<p class="termin-kopf">Vergangen</p>' + vorbei.map(tHtml).join('') : '');
 
-      // Beiträge
+      // Beiträge: echte Berechnung aus dem eigenen Konto
       const bt = d.beitraege || {};
       $('[data-btext]').textContent = bt.text || '';
       const rb = $('[data-rechnen]'), lb = $('.ladebalken'), lt = $('[data-lauf]'), er = $('[data-ergebnis]');
-      rb.addEventListener('click', () => {
+      rb.addEventListener('click', async () => {
         er.hidden = true; lb.hidden = false; lt.hidden = false; const i = lb.querySelector('i'); i.style.transition = 'none'; i.style.width = '0'; void i.offsetWidth; i.style.transition = ''; i.style.width = '100%';
-        setTimeout(() => { lb.hidden = true; lt.hidden = true; er.hidden = false; er.textContent = bt.ergebnis || 'So einiges!'; }, 5050);
+        const [konto] = await Promise.all([fetch('/api/ich', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null), new Promise(r => setTimeout(r, 4200))]);
+        lb.hidden = true; lt.hidden = true; er.hidden = false;
+        if (!konto) { er.innerHTML = 'So einiges!<small>Dein Konto konnte gerade nicht geladen werden.</small>'; return; }
+        const s = konto.saldo;
+        const titel = s > 0.005 ? euro(s) : s < -0.005 ? `Nichts – ${euro(-s)} Guthaben` : 'Nichts! Der Spieß ist zufrieden.';
+        const zeilen = (konto.buchungen || []).map(b => `<tr><td>${new Date(b.datum).toLocaleDateString('de-DE')}</td><td>${esc(ART[b.art] || b.art)}</td><td>${esc(b.text || '')}</td><td class="num ${['beitrag', 'strafe'].includes(b.art) ? 'soll' : 'haben'}">${['beitrag', 'strafe'].includes(b.art) ? '' : '−'}${euro(b.betrag)}</td></tr>`).join('');
+        er.innerHTML = `${esc(titel)}${zeilen ? `<table class="konto-tab"><thead><tr><th>Datum</th><th>Art</th><th>Text</th><th class="num">Betrag</th></tr></thead><tbody>${zeilen}</tbody></table>` : '<small>Noch keine Buchungen auf deinem Konto.</small>'}`;
       });
 
       // Dokumente
@@ -78,4 +86,24 @@
       render('');
     })
     .catch(() => { location.href = '/mitglieder/?next=/intern/'; });
+
+  // Eigenes Konto: Begrüßung, Passwort
+  fetch('/api/ich', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(k => {
+    if (!k) return;
+    $('[data-hallo]').textContent = `Hallo ${k.name.split(' ')[0]}`;
+    $('[data-konto-name]').textContent = k.name;
+    $('[data-konto-info]').textContent = `Benutzername: ${k.benutzer} · Rolle: ${{ mitglied: 'Mitglied', spiess: 'Spieß', admin: 'Admin' }[k.rolle] || k.rolle}`;
+    if (['admin', 'spiess'].includes(k.rolle)) $('[data-verwaltung]').hidden = false;
+    if (k.passwortAendern) { $('[data-pw-hinweis]').hidden = false; if (location.hash === '#konto') show('t-konto'); }
+  }).catch(() => {});
+  const pf = $('#pw-form');
+  pf && pf.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(pf), msg = $('[data-pw-msg]');
+    if (f.get('neu') !== f.get('neu2')) { msg.textContent = 'Die beiden neuen Passwörter sind nicht gleich.'; return; }
+    const r = await fetch('/api/passwort', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ alt: f.get('alt'), neu: f.get('neu') }) });
+    const j = await r.json().catch(() => ({}));
+    msg.textContent = r.ok ? 'Passwort geändert.' : (j.fehler || 'Das hat nicht geklappt.');
+    if (r.ok) { pf.reset(); $('[data-pw-hinweis]').hidden = true; }
+  });
 })();

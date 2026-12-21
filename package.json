@@ -1,0 +1,9 @@
+{
+  "name": "germania1874",
+  "private": true,
+  "type": "module",
+  "description": "Website des Jägerzugs Germania 1874",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}

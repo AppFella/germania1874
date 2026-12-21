@@ -333,10 +333,50 @@
       fertig = true;
       teile().forEach((t, i) => fallen(t, i * 90));
       if (!rekord || schuesse < rekord) { rekord = schuesse; store.set('germania-vogel-rekord', String(rekord)); outR.textContent = rekord; }
-      mtext.textContent = `Nach ${schuesse} Schuss fällt der Rumpf. Die Germania ist wieder Königszug.`;
+      mtext.textContent = `Nach ${schuesse} Schuss fällt der Rumpf. Lang lebe der König!`;
       setTimeout(() => { meldung.classList.add('zeigen'); konfetti(); [523, 659, 784].forEach((f, i) => setTimeout(() => plopp(f, .25, false), i * 140)); }, 900);
     };
-    const treffer = (t, p, sx, sy) => {
+    /* Absplittern: Der Teil zwischen Einschuss und Außenkante bricht ab */
+    const ANKER = { kopf: [530, 382], 'fluegel-l': [350, 500], 'fluegel-r': [674, 500], schwanz: [512, 752], rumpf: [511, 575] };
+    let defs = svg.querySelector('defs'); if (!defs) { defs = document.createElementNS(NS, 'defs'); svg.prepend(defs); }
+    let sid = 0;
+    const splitter = (t, scr) => {
+      const inv = t.querySelector('.wack');
+      const wrap = document.createElementNS(NS, 'g');
+      while (inv.firstChild) wrap.appendChild(inv.firstChild);
+      inv.appendChild(wrap);
+      const m = wrap.getScreenCTM().inverse(); const q = svg.createSVGPoint(); q.x = scr[0]; q.y = scr[1]; const P = q.matrixTransform(m);
+      const teil = t.dataset.teil, O = ANKER[teil] || [512, 512];
+      let poly;
+      if (teil === 'rumpf') {
+        // kleiner Span rund um das Einschussloch
+        const n = 9, rad = 34 + Math.random() * 22;
+        poly = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, rr = rad * (.6 + Math.random() * .6); return [P.x + Math.cos(a) * rr, P.y + Math.sin(a) * rr]; });
+      } else {
+        let dx = P.x - O[0], dy = P.y - O[1]; const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
+        const px = -dy, py = dx, start = 6 + Math.random() * 18;
+        const cut = []; for (let k = -1600; k <= 1600; k += 45) { const j = (Math.random() - .5) * 22; cut.push([P.x + dx * (start + j) + px * k, P.y + dy * (start + j) + py * k]); }
+        poly = cut.concat([[P.x + dx * 2000 + px * 1600, P.y + dy * 2000 + py * 1600], [P.x + dx * 2000 - px * 1600, P.y + dy * 2000 - py * 1600]]);
+      }
+      const d = 'M' + poly.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + 'Z';
+      const id = 'sp' + (++sid);
+      // Rest behält ein Loch, Splitter bekommt genau dieses Stück
+      const cpRest = document.createElementNS(NS, 'clipPath'); cpRest.id = id + 'r'; cpRest.setAttribute('clipPathUnits', 'userSpaceOnUse');
+      cpRest.innerHTML = `<path clip-rule="evenodd" d="M-3000 -3000 H4000 V4000 H-3000Z ${d}"/>`;
+      const cpSp = document.createElementNS(NS, 'clipPath'); cpSp.id = id + 's'; cpSp.setAttribute('clipPathUnits', 'userSpaceOnUse');
+      cpSp.innerHTML = `<path d="${d}"/>`;
+      defs.append(cpRest, cpSp);
+      const span = document.createElementNS(NS, 'g'); span.setAttribute('class', 'splitter');
+      const inner = wrap.cloneNode(true); inner.setAttribute('clip-path', `url(#${id}s)`); span.appendChild(inner);
+      wrap.setAttribute('clip-path', `url(#${id}r)`);
+      inv.appendChild(span);
+      const dir = (P.x > O[0] ? 1 : -1);
+      span.style.transformOrigin = `${P.x}px ${P.y}px`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { span.style.transform = `translate(${dir * (40 + Math.random() * 120)}px, ${900 + Math.random() * 300}px) rotate(${dir * (90 + Math.random() * 240)}deg)`; span.style.opacity = 0; }));
+      setTimeout(() => { span.remove(); }, 1600);
+      plopp(90, .16, true);
+    };
+    const treffer = (t, p, sx, sy, scr) => {
       const hp = (+t.dataset.hp) - 1; t.dataset.hp = hp;
       const dmg = (+t.dataset.max) - hp;
       // Einschussloch im Teil
@@ -347,6 +387,7 @@
       inv.classList.remove('wackel'); void inv.getBBox(); inv.classList.add('wackel');
       spaene(sx, sy, 7);
       plopp(260, .08, true);
+      if (hp > 0 && Math.random() < .22 + dmg * .12) splitter(t, scr);
       if (hp <= 0) {
         if (t.dataset.teil === 'rumpf') return koenig();
         fallen(t); info(sx, sy, 'Ab!');
@@ -363,13 +404,13 @@
       plopp(140, .14);
       const el = document.elementFromPoint(cx, cy);
       const t = el && el.closest('.teil:not(.fallen)');
-      if (t) treffer(t, pt(cx, cy), cx - r.left, cy - r.top);
+      if (t) treffer(t, pt(cx, cy), cx - r.left, cy - r.top, [cx, cy]);
       else info(cx - r.left, cy - r.top, 'Daneben');
       update();
     };
     const neu = () => {
       fertig = false; schuesse = 0; meldung.classList.remove('zeigen');
-      $$('.teil', svg).forEach(t => { t.style.transition = 'none'; t.style.transform = ''; t.style.opacity = ''; t.classList.remove('fallen'); t.dataset.hp = t.dataset.max; t.querySelectorAll('.loch').forEach(l => l.remove()); void t.getBBox(); t.style.transition = ''; });
+      $$('.teil', svg).forEach(t => { t.style.transition = 'none'; t.style.transform = ''; t.style.opacity = ''; t.classList.remove('fallen'); t.dataset.hp = t.dataset.max; t.querySelectorAll('.loch,.splitter').forEach(l => l.remove()); t.querySelectorAll('[clip-path]').forEach(g => g.removeAttribute('clip-path')); void t.getBBox(); t.style.transition = ''; });
       update();
     };
     $$('.teil', svg).forEach(t => t.dataset.max = t.dataset.hp);

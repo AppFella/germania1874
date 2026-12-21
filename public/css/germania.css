@@ -696,3 +696,43 @@ p{margin:0 0 1.1em}
 .story-img img,.tile img,.irr img,.lied-img img,.photo img{object-position:50% 22%}
 .koenig .bogen img{object-position:50% 15%}
 .d2{padding-top:.1em}
+.vogel-svg .splitter{transform-box:view-box;transition:transform 1.4s cubic-bezier(.55,0,.85,.35),opacity 1.2s .3s}
+
+/* Konto & Verwaltung */
+.form select{font:400 1.05rem var(--reading);padding:.9em 1em;border-radius:8px;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);width:100%}
+.pw-hinweis{margin:1.6rem 0 0;max-width:640px}
+.konto-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(24px,5vw,70px);align-items:start;max-width:980px}
+.spiess-ergebnis small{display:block;font:500 .9rem var(--ui);text-transform:none;color:var(--ink-soft);margin-top:.8rem}
+.konto-tab{width:100%;border-collapse:collapse;margin-top:1.4rem;font:500 .9rem/1.4 var(--ui);color:var(--ink);text-transform:none}
+.konto-tab th{font:600 .66rem var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--brown);text-align:left;padding:.5rem .4rem;border-bottom:1.5px solid var(--line)}
+.konto-tab td{padding:.6rem .4rem;border-bottom:1px solid var(--line)}
+.konto-tab .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.konto-tab .soll{color:var(--accent)}.konto-tab .haben{color:var(--green)}
+.verw-kopf{display:flex;gap:2.4rem;margin:2rem 0 1.4rem;flex-wrap:wrap}
+.verw-summe span{display:block;font:600 .68rem var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--brown)}
+.verw-summe b{font:400 2.4rem/1.1 var(--display);color:var(--green)}
+.verw-aktionen{display:grid;gap:12px;max-width:980px}
+.verw-box{background:var(--card);border-radius:10px;padding:16px 20px;box-shadow:var(--shadow)}
+.verw-box summary{cursor:pointer;font:400 1.2rem var(--display);text-transform:uppercase;color:var(--green)}
+.verw-box form{margin-top:1rem}
+.verw-msg{min-height:1.4em;font:500 .95rem/1.5 var(--ui);margin:1.4rem 0;max-width:980px}
+.verw-msg.gut{color:var(--green)}.verw-msg.schlecht{color:var(--accent)}
+.verw-msg code{background:var(--paper-2);padding:.15em .45em;border-radius:4px;font-size:1.05em}
+.verw-liste{display:grid;gap:10px;max-width:980px}
+.verw-m{background:var(--card);border-radius:10px;box-shadow:0 1px 0 var(--line),var(--shadow);overflow:hidden}
+.verw-m.gesperrt{opacity:.55}
+.verw-zeile{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;box-sizing:border-box;padding:14px 20px}
+.verw-zeile .n b{display:block;font:400 1.3rem/1.1 var(--display);text-transform:uppercase;color:var(--green)}
+.verw-zeile .n small{font:500 .78rem var(--ui);color:var(--ink-soft)}
+.verw-zeile .s{font:600 .9rem var(--ui);white-space:nowrap}
+.verw-zeile .s.soll{color:var(--accent)}.verw-zeile .s.haben{color:var(--green)}
+.verw-detail{display:none;padding:4px 20px 20px;border-top:1px solid var(--line)}
+.verw-m.offen .verw-detail{display:block}
+.verw-buchen{margin:1rem 0}
+.verw-admin{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:1.4rem;font:600 .8rem var(--ui)}
+.verw-admin select{font:500 .9rem var(--ui);padding:.5em .7em;border-radius:6px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--paper)}
+.verw-admin .btn{padding:.65em 1em;font-size:.85rem}
+.btn.warn{color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.mini{all:unset;cursor:pointer;color:var(--ink-soft);padding:0 .3rem}
+.mini:hover{color:var(--accent)}
+@media (max-width:760px){.konto-grid{grid-template-columns:1fr}.konto-tab{font-size:.8rem}}
